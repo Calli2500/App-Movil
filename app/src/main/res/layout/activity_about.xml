@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla "Acerca de": barra con botón de volver y título, y una página HTML (WebView) debajo -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/content_root_about"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,6 +8,7 @@
     android:orientation="vertical"
     android:paddingTop="12dp">
 
+    <!-- Barra superior -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,25 +17,22 @@
 
         <ImageView
             android:id="@+id/btnBackAbout"
+            style="@style/Cuicatl.ToolbarIcon"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="start|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
-            android:padding="8dp"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
-            app:tint="@color/text_dark" />
+            android:src="@android:drawable/ic_menu_close_clear_cancel" />
 
         <TextView
+            style="@style/Cuicatl.Text.TopTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="@string/about_title"
-            android:textColor="@color/text_dark"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="@string/about_title" />
     </FrameLayout>
 
+    <!-- Página estática (assets/about.html) -->
     <WebView
         android:id="@+id/webAbout"
         android:layout_width="match_parent"

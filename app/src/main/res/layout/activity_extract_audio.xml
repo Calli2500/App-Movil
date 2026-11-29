@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Extraer el audio de un video: elegir video, vista previa (Media3), nombre del MP3 y botón de extraer -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/content_root_extract"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,6 +9,7 @@
     android:paddingHorizontal="16dp"
     android:paddingTop="12dp">
 
+    <!-- Barra superior: volver y título -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,23 +17,19 @@
 
         <ImageView
             android:id="@+id/btnBack"
+            style="@style/Cuicatl.ToolbarIcon"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="start|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
-            android:padding="8dp"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
-            app:tint="@color/text_dark" />
+            android:src="@android:drawable/ic_menu_close_clear_cancel" />
 
         <TextView
+            style="@style/Cuicatl.Text.TopTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="@string/title_extract_audio"
-            android:textColor="@color/text_dark"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="@string/title_extract_audio" />
     </FrameLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -46,22 +43,19 @@
             android:paddingBottom="24dp">
 
             <TextView
+                style="@style/Cuicatl.Text.Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="@string/extract_intro"
-                android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
             <Button
                 android:id="@+id/btnPickVideo"
+                style="@style/Cuicatl.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:backgroundTint="@color/accent"
-                android:text="@string/btn_pick_video"
-                android:textColor="@color/on_accent"
-                android:textStyle="bold"
-                app:cornerRadius="12dp" />
+                android:text="@string/btn_pick_video" />
 
             <!-- Aparece al elegir un video -->
             <LinearLayout
@@ -79,33 +73,33 @@
                     android:orientation="vertical"
                     android:padding="12dp">
 
-                    <VideoView
-                        android:id="@+id/vvPreview"
+                    <!-- Vista previa del video (Media3). Antes era un VideoView con MediaController -->
+                    <androidx.media3.ui.PlayerView
+                        android:id="@+id/pvPreview"
                         android:layout_width="match_parent"
                         android:layout_height="200dp"
                         android:layout_marginBottom="12dp" />
 
+                    <!-- Nombre del video (hasta 2 líneas) y sus datos -->
                     <TextView
                         android:id="@+id/tvVideoName"
+                        style="@style/Cuicatl.Text.Title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="2"
-                        android:textColor="@color/text_dark"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:maxLines="2" />
 
                     <TextView
                         android:id="@+id/tvVideoMeta"
+                        style="@style/Cuicatl.Text.Small"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="2dp" />
                 </LinearLayout>
 
+                <!-- Nombre del MP3 resultante (campo con fondo propio, por eso el fondo va aquí) -->
                 <EditText
                     android:id="@+id/etOutputName"
+                    style="@style/Cuicatl.EditText.Bar"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
@@ -113,24 +107,18 @@
                     android:background="@color/chip_bg"
                     android:hint="@string/hint_audio_name"
                     android:inputType="text"
-                    android:maxLines="1"
-                    android:paddingHorizontal="12dp"
-                    android:textColor="@color/text_dark"
-                    android:textColorHint="@color/text_secondary"
-                    android:textSize="14sp" />
+                    android:paddingHorizontal="12dp" />
 
                 <Button
                     android:id="@+id/btnExtract"
+                    style="@style/Cuicatl.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:layout_marginTop="12dp"
-                    android:backgroundTint="@color/accent"
-                    android:text="@string/btn_extract"
-                    android:textColor="@color/on_accent"
-                    android:textStyle="bold"
-                    app:cornerRadius="12dp" />
+                    android:text="@string/btn_extract" />
             </LinearLayout>
 
+            <!-- Progreso y estado de la extracción -->
             <ProgressBar
                 android:id="@+id/pbExtract"
                 style="?android:attr/progressBarStyleHorizontal"
@@ -143,11 +131,10 @@
 
             <TextView
                 android:id="@+id/tvExtractStatus"
+                style="@style/Cuicatl.Text.Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:layout_marginTop="8dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

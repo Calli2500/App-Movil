@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Reproductor de video a pantalla completa (Media3). Sin estilos de la app a propósito:
+     los colores son fijos (negro / blanco) para que se vea igual en tema claro y oscuro. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
+    <!-- Video con sus controles -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Barra superior semitransparente: botón de cerrar y título del video -->
     <LinearLayout
         android:id="@+id/barraVideo"
         android:layout_width="match_parent"

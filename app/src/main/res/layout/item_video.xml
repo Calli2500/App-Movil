@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fila de un video en la pestaña Videos: miniatura, título y duración -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Cuicatl.ListRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="8dp">
+    android:background="?attr/selectableItemBackground">
 
+    <!-- La miniatura se carga en segundo plano; mientras tanto se ve un fondo liso -->
     <ImageView
         android:id="@+id/ivVideoThumb"
         android:layout_width="96dp"
@@ -23,22 +22,19 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- El título del video puede ocupar hasta 2 líneas (lo normal en las demás filas es 1) -->
         <TextView
             android:id="@+id/tvVideoTitle"
+            style="@style/Cuicatl.Text.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/text_dark"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:maxLines="2" />
 
         <TextView
             android:id="@+id/tvVideoDuration"
+            style="@style/Cuicatl.Text.Subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 </LinearLayout>

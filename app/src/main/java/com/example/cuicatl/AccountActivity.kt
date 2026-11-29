@@ -24,17 +24,25 @@ import com.google.firebase.firestore.SetOptions
  * Cuenta opcional (Lab 10): registro e inicio de sesión con Firebase Authentication
  * y perfil guardado en Cloud Firestore (colección "Customer", un documento por usuario).
  * Incluye restablecer contraseña por correo y edición del perfil.
+ *
+ * La pantalla tiene dos "modos" que se alternan mostrando u ocultando grupos de vistas:
+ *  - Formulario: iniciar sesión o registrarse (el registro pide además nombre, ciudad, país y teléfono).
+ *  - Sesión: saludo, datos del perfil, editar perfil y cerrar sesión.
+ * La cuenta es opcional: la app funciona igual sin iniciar sesión.
  */
 class AccountActivity : AppCompatActivity() {
 
+    // ---------- Firebase (se crean la primera vez que se usan) ----------
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
 
+    /** false = formulario de inicio de sesión, true = formulario de registro. */
     private var modoRegistro = false
 
     /** Perfil leído de Firestore (sirve para rellenar el diálogo de edición). */
     private var perfil: Map<String, String> = emptyMap()
 
+    // ---------- Vistas ----------
     private lateinit var root: View
     private lateinit var tvSubtitulo: TextView
     private lateinit var grupoForm: LinearLayout
@@ -57,13 +65,16 @@ class AccountActivity : AppCompatActivity() {
     private lateinit var tvDetalle: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // El tema (claro/oscuro) se aplica antes de crear la pantalla
         ThemeHelper.aplicar(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_account)
 
+        // Deja espacio para las barras del sistema
         root = findViewById(R.id.content_root_account)
         root.applySystemBarInsets()
 
+        // Se enlazan las vistas del diseño
         tvSubtitulo = findViewById(R.id.tvAccountSubtitle)
         grupoForm = findViewById(R.id.grupoForm)
         grupoPerfil = findViewById(R.id.grupoPerfil)
@@ -84,13 +95,17 @@ class AccountActivity : AppCompatActivity() {
         tvCorreoSesion = findViewById(R.id.tvCorreoSesion)
         tvDetalle = findViewById(R.id.tvDetalle)
 
+        // ----- Botones -----
+        // El botón principal registra o inicia sesión según el modo actual
         btnAccion.setOnClickListener { if (modoRegistro) registrar() else iniciarSesion() }
+        // Cambia entre "Iniciar sesión" y "Crear cuenta"
         btnAlternar.setOnClickListener {
             modoRegistro = !modoRegistro
             mostrarFormulario()
         }
         btnOlvide.setOnClickListener { restablecerClave() }
         findViewById<Button>(R.id.btnEditarPerfil).setOnClickListener { editarPerfil() }
+        // Cerrar sesión: limpia el estado local y vuelve al formulario
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
             auth.signOut()
             perfil = emptyMap()
@@ -104,8 +119,11 @@ class AccountActivity : AppCompatActivity() {
         if (auth.currentUser != null) mostrarSesion() else mostrarFormulario()
     }
 
-    // ---------- Vistas ----------
+    // =====================================================================
+    //  VISTAS: qué se muestra en cada modo
+    // =====================================================================
 
+    /** Muestra el formulario (inicio de sesión o registro) y oculta lo de la sesión. */
     private fun mostrarFormulario() {
         grupoSesion.visibility = View.GONE
         grupoForm.visibility = View.VISIBLE
@@ -117,6 +135,7 @@ class AccountActivity : AppCompatActivity() {
         cargando(false)
     }
 
+    /** Muestra la sesión iniciada y lee el perfil del usuario desde Firestore. */
     private fun mostrarSesion() {
         val user = auth.currentUser ?: return mostrarFormulario()
         grupoForm.visibility = View.GONE
@@ -150,6 +169,7 @@ class AccountActivity : AppCompatActivity() {
             .addOnFailureListener { aviso(R.string.acct_err_generic) }
     }
 
+    /** Muestra el círculo de progreso y bloquea los botones mientras se espera a Firebase. */
     private fun cargando(si: Boolean) {
         progreso.visibility = if (si) View.VISIBLE else View.GONE
         btnAccion.isEnabled = !si
@@ -157,8 +177,11 @@ class AccountActivity : AppCompatActivity() {
         btnOlvide.isEnabled = !si
     }
 
-    // ---------- Acciones ----------
+    // =====================================================================
+    //  ACCIONES: hablar con Firebase
+    // =====================================================================
 
+    /** Lee y valida correo y contraseña; si algo está mal avisa y devuelve null. */
     private fun correoClave(): Pair<String, String>? {
         val correo = etCorreo.text?.toString().orEmpty().trim()
         val clave = etClave.text?.toString().orEmpty()
@@ -167,6 +190,7 @@ class AccountActivity : AppCompatActivity() {
         return correo to clave
     }
 
+    /** Inicia sesión con correo y contraseña. */
     private fun iniciarSesion() {
         val (correo, clave) = correoClave() ?: return
         cargando(true)
@@ -176,6 +200,7 @@ class AccountActivity : AppCompatActivity() {
             }
     }
 
+    /** Crea la cuenta en Authentication y después guarda el perfil en Firestore. */
     private fun registrar() {
         val nombre = etNombre.text?.toString().orEmpty().trim()
         if (nombre.isEmpty()) { aviso(R.string.acct_err_name); return }
@@ -270,8 +295,10 @@ class AccountActivity : AppCompatActivity() {
         dialogo.show()
     }
 
+    /** Muestra un mensaje corto abajo en la pantalla. */
     private fun aviso(res: Int) = Snackbar.make(root, res, Snackbar.LENGTH_LONG).show()
 
+    /** Traduce el error de Firebase a un mensaje entendible (sin revelar detalles internos). */
     private fun avisoError(e: Exception?) = aviso(
         when (e) {
             is FirebaseAuthInvalidCredentialsException,
@@ -283,6 +310,7 @@ class AccountActivity : AppCompatActivity() {
     )
 
     companion object {
+        /** Nombre de la colección de Firestore donde se guarda el perfil. */
         private const val COLECCION = "Customer"
     }
 }

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Diálogo "Editar perfil" de la cuenta: nombre, ciudad, país y teléfono -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -13,12 +14,11 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEdNombre"
+            style="@style/Cuicatl.EditText.Field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
-            android:inputType="textPersonName|textCapWords"
-            android:maxLines="1"
-            android:textColor="@color/text_dark" />
+            android:inputType="textPersonName|textCapWords" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -29,12 +29,11 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEdCiudad"
+            style="@style/Cuicatl.EditText.Field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
-            android:inputType="textCapWords"
-            android:maxLines="1"
-            android:textColor="@color/text_dark" />
+            android:inputType="textCapWords" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -45,12 +44,11 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEdPais"
+            style="@style/Cuicatl.EditText.Field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
-            android:inputType="textCapWords"
-            android:maxLines="1"
-            android:textColor="@color/text_dark" />
+            android:inputType="textCapWords" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -61,11 +59,10 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEdTelefono"
+            style="@style/Cuicatl.EditText.Field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
-            android:inputType="phone"
-            android:maxLines="1"
-            android:textColor="@color/text_dark" />
+            android:inputType="phone" />
     </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

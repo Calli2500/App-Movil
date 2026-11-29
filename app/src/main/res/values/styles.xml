@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Estilos reutilizables de CUICATL.
+
+    En vez de repetir en cada layout el color, el tamaño y el grosor del texto, aquí se define
+    cada "tipo de texto" una sola vez y los layouts solo dicen cuál usar:
+        <TextView style="@style/Cuicatl.Text.Title" ... />
+
+    Los colores salen de colors.xml (hay una versión clara y una oscura), así que estos estilos
+    cambian solos con el tema. Un atributo escrito directamente en el layout (por ejemplo
+    android:maxLines="2") siempre gana sobre el del estilo.
+
+    Nota sobre los nombres: en Android, un nombre con puntos ("Cuicatl.Text.Title") hereda del
+    estilo de antes del último punto ("Cuicatl.Text"). Como no existe un estilo llamado "Cuicatl",
+    los estilos de primer nivel llevan parent="" (sin padre).
+
+    Nota: los atributos layout_width / layout_height / layout_margin NO funcionan dentro de un
+    estilo, por eso se siguen escribiendo en cada layout.
+-->
+<resources>
+
+    <!-- ================= TEXTO ================= -->
+
+    <!-- Base de todo el texto de la app: color principal -->
+    <style name="Cuicatl.Text" parent="">
+        <item name="android:textColor">@color/text_dark</item>
+    </style>
+
+    <!-- Título de una fila (canción, video, playlist...): 14sp, negrita, una línea con "..." -->
+    <style name="Cuicatl.Text.Title">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Texto normal de una fila: 14sp, sin negrita, una línea con "..." -->
+    <style name="Cuicatl.Text.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Texto pequeño secundario (puede ocupar varias líneas): 12sp, color secundario -->
+    <style name="Cuicatl.Text.Small">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Línea secundaria de una fila (artista, duración, cantidad): igual que Small pero en una línea -->
+    <style name="Cuicatl.Text.Subtitle" parent="Cuicatl.Text.Small">
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Texto pequeño de estado (por ejemplo "Conectando..."): 11sp, color secundario -->
+    <style name="Cuicatl.Text.Caption">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- Etiqueta corta en negrita (porcentaje, número de la cola): 12sp -->
+    <style name="Cuicatl.Text.Label">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ================= LISTAS ================= -->
+
+    <!-- Fila de una lista: contenido en horizontal, centrado en vertical y con el mismo relleno.
+         El efecto al tocar (ripple) se agrega en el layout cuando la fila es tocable. -->
+    <style name="Cuicatl.ListRow" parent="">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">8dp</item>
+    </style>
+
+    <!-- Cuadro de color con un texto o símbolo adentro (el "MP3" y la nota de las playlists).
+         El tamaño del texto se define en cada layout. -->
+    <style name="Cuicatl.Badge" parent="">
+        <item name="android:background">@color/accent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/on_accent</item>
+    </style>
+
+    <!-- Botón de solo icono (favorito, más opciones, quitar de la cola): borde redondo al tocar
+         y el icono con el color del texto -->
+    <style name="Cuicatl.IconButton" parent="">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:tint">@color/text_dark</item>
+    </style>
+
+    <!-- ================= TEXTO DE PANTALLAS COMPLETAS ================= -->
+
+    <!-- Título grande de una pantalla (por ejemplo "Descargar música"): 24sp, negrita -->
+    <style name="Cuicatl.Text.Headline">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Título de la barra superior: 20sp, negrita -->
+    <style name="Cuicatl.Text.TopTitle">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Encabezado de una sección dentro de una pantalla: 13sp, negrita -->
+    <style name="Cuicatl.Text.Section">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Nombre de un campo de formulario ("Título", "Artista"): negrita, tamaño normal -->
+    <style name="Cuicatl.Text.FieldLabel">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Texto secundario de tamaño normal (por ejemplo el artista en el detalle): 14sp -->
+    <style name="Cuicatl.Text.Secondary" parent="Cuicatl.Text.Muted">
+        <item name="android:textSize">14sp</item>
+    </style>
+    <!-- Texto con color secundario y el tamaño normal del tema (subtítulos de formularios y cuenta) -->
+    <style name="Cuicatl.Text.Muted">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Nota aclaratoria (por ejemplo "Antes: ..."): 12sp y un poco transparente -->
+    <style name="Cuicatl.Text.Note">
+        <item name="android:textSize">12sp</item>
+        <item name="android:alpha">0.7</item>
+    </style>
+
+    <!-- ================= BOTONES ================= -->
+    <!-- Los botones siguen siendo los de Material; estos estilos solo cambian lo que se indica. -->
+
+    <!-- Botón relleno con el color de acento (negro en claro, verde en oscuro) -->
+    <style name="Cuicatl.Button.Filled" parent="">
+        <item name="android:backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/on_accent</item>
+    </style>
+
+    <!-- Botón principal de una pantalla: relleno, texto en negrita y esquinas de 12dp.
+         La altura (50dp) se pone en el layout. -->
+    <style name="Cuicatl.Button.Primary" parent="Cuicatl.Button.Filled">
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- Botón secundario: color suave (el del fondo de los chips) con texto oscuro -->
+    <style name="Cuicatl.Button.Tonal" parent="">
+        <item name="android:backgroundTint">@color/chip_bg</item>
+        <item name="android:textColor">@color/text_dark</item>
+    </style>
+
+    <!-- ================= CAMPOS DE TEXTO ================= -->
+
+    <!-- Barra de búsqueda o de enlace: fondo suave, con el campo y un icono en la misma fila -->
+    <style name="Cuicatl.InputBar" parent="">
+        <item name="android:background">@color/chip_bg</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingVertical">4dp</item>
+    </style>
+
+    <!-- Campo de texto que va dentro de una barra (sin fondo propio): una línea, 14sp -->
+    <style name="Cuicatl.EditText.Bar" parent="">
+        <item name="android:background">@null</item>
+        <item name="android:textColor">@color/text_dark</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Campo de texto de un formulario (con su línea inferior normal): una línea -->
+    <style name="Cuicatl.EditText.Form" parent="">
+        <item name="android:textColor">@color/text_dark</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Icono tocable de una barra (volver, pegar, buscar): 40dp con relleno de 8dp -->
+    <style name="Cuicatl.ToolbarIcon" parent="">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:tint">@color/text_dark</item>
+    </style>
+
+    <!-- ================= ICONOS Y CHIPS ================= -->
+    <!-- Icono suelto (menú, lupa, controles del reproductor): solo le pone el color del texto.
+         El tamaño (28dp, 36dp...) se define en cada layout. -->
+    <style name="Cuicatl.Icon" parent="">
+        <item name="android:tint">@color/text_dark</item>
+    </style>
+    <!-- Chip de texto tocable (velocidad, bucle A/B, botones de la playlist): fondo suave, texto en negrita 13sp
+         centrado y efecto al tocar. Altura y relleno se definen en cada layout. -->
+    <style name="Cuicatl.Chip" parent="">
+        <item name="android:background">@color/chip_bg</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/text_dark</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <!-- Chip principal (por ejemplo "Reproducir"): igual que Chip pero con el color de acento -->
+    <style name="Cuicatl.Chip.Accent">
+        <item name="android:background">@color/accent</item>
+        <item name="android:textColor">@color/on_accent</item>
+    </style>
+    <!-- Campo de un TextInputLayout (Material): solo color de texto y una línea.
+         No define el color de la pista porque TextInputLayout lo toma del propio campo. -->
+    <style name="Cuicatl.EditText.Field" parent="">
+        <item name="android:textColor">@color/text_dark</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>

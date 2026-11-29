@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de una descarga en curso: nombre, porcentaje, barra de progreso y estado -->
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -15,6 +17,7 @@
         android:orientation="vertical"
         android:padding="12dp">
 
+        <!-- Nombre del archivo y porcentaje, en la misma línea -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -23,25 +26,19 @@
 
             <TextView
                 android:id="@+id/tvDlTitle"
+                style="@style/Cuicatl.Text.Title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/dl_item_title"
-                android:textColor="@color/text_dark"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                tools:text="@string/dl_item_title" />
 
             <TextView
                 android:id="@+id/tvDlPercent"
+                style="@style/Cuicatl.Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/dl_percent_zero"
-                android:textColor="@color/text_dark"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                tools:text="@string/dl_percent_zero" />
         </LinearLayout>
 
         <ProgressBar
@@ -54,12 +51,12 @@
             android:progress="0"
             android:progressTint="@color/text_dark" />
 
+        <!-- Estado: "Conectando...", "Descargando...", tamaño descargado, etc. -->
         <TextView
             android:id="@+id/tvDlStatus"
+            style="@style/Cuicatl.Text.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/td_connecting"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:text="@string/td_connecting" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

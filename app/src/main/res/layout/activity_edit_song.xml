@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Formulario para editar una canción: portada, título y artista -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/content_root_edit"
     android:layout_width="match_parent"
@@ -14,14 +15,13 @@
         android:padding="24dp">
 
         <TextView
+            style="@style/Cuicatl.Text.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="20dp"
-            android:text="@string/edit_song_title"
-            android:textColor="@color/text_dark"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:text="@string/edit_song_title" />
 
+        <!-- Portada actual o la nueva que se elija -->
         <ImageView
             android:id="@+id/ivEditCover"
             android:layout_width="200dp"
@@ -32,79 +32,71 @@
 
         <Button
             android:id="@+id/btnPickImage"
+            style="@style/Cuicatl.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="12dp"
-            android:backgroundTint="@color/chip_bg"
-            android:text="@string/edit_pick_image"
-            android:textColor="@color/text_dark" />
+            android:text="@string/edit_pick_image" />
 
+        <!-- Título -->
         <TextView
+            style="@style/Cuicatl.Text.FieldLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/label_title"
-            android:textColor="@color/text_dark"
-            android:textStyle="bold" />
+            android:text="@string/label_title" />
 
         <EditText
             android:id="@+id/etTitle"
+            style="@style/Cuicatl.EditText.Form"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/hint_song_title"
-            android:textColorHint="@color/text_secondary"
             android:imeOptions="actionNext"
             android:importantForAutofill="no"
-            android:inputType="textCapSentences"
-            android:maxLines="1"
-            android:textColor="@color/text_dark" />
+            android:inputType="textCapSentences" />
 
+        <!-- Artista (opcional) -->
         <TextView
+            style="@style/Cuicatl.Text.FieldLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/label_artist"
-            android:textColor="@color/text_dark"
-            android:textStyle="bold" />
+            android:text="@string/label_artist" />
 
         <EditText
             android:id="@+id/etArtist"
+            style="@style/Cuicatl.EditText.Form"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/hint_artist_optional"
-            android:textColorHint="@color/text_secondary"
             android:imeOptions="actionDone"
             android:importantForAutofill="no"
-            android:inputType="textCapWords"
-            android:maxLines="1"
-            android:textColor="@color/text_dark" />
+            android:inputType="textCapWords" />
 
+        <!-- Recuerda el título original del archivo -->
         <TextView
             android:id="@+id/tvOriginalTitle"
+            style="@style/Cuicatl.Text.Note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:alpha="0.7"
-            android:textColor="@color/text_dark"
-            android:textSize="12sp" />
+            android:layout_marginTop="6dp" />
 
         <Button
             android:id="@+id/btnContinue"
+            style="@style/Cuicatl.Button.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:backgroundTint="@color/accent"
-            android:text="@string/btn_continue"
-            android:textColor="@color/on_accent" />
+            android:text="@string/btn_continue" />
 
         <Button
             android:id="@+id/btnCancelEdit"
+            style="@style/Cuicatl.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:backgroundTint="@color/chip_bg"
-            android:text="@string/btn_cancel_caps"
-            android:textColor="@color/text_dark" />
+            android:text="@string/btn_cancel_caps" />
     </LinearLayout>
 </ScrollView>

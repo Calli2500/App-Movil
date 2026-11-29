@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Reproductor: portada, título, favorito, progreso, controles, velocidad / bucle A-B y volumen -->
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -19,34 +20,33 @@
         android:paddingTop="16dp"
         android:paddingBottom="24dp">
 
-        <!-- 1. BARRA SUPERIOR -->
+        <!-- 1. BARRA SUPERIOR: título y botón de más opciones -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp">
 
             <TextView
+                style="@style/Cuicatl.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:text="@string/title_reproduciendo"
-                android:textColor="@color/text_dark"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/btnOptions"
+                style="@style/Cuicatl.ToolbarIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_gravity="end|center_vertical"
-                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/cd_more_options"
                 android:padding="6dp"
-                android:src="@android:drawable/ic_menu_more"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_menu_more" />
         </FrameLayout>
 
-        <!-- 2. CARÁTULA -->
+        <!-- 2. CARÁTULA (ocupa todo el espacio libre de la pantalla) -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -58,15 +58,15 @@
 
             <ImageView
                 android:id="@+id/ivAlbumArt"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cd_album_art"
                 android:scaleType="centerInside"
-                android:src="@android:drawable/ic_menu_gallery"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_menu_gallery" />
         </androidx.cardview.widget.CardView>
 
-        <!-- 3. INFORMACIÓN DE LA CANCIÓN -->
+        <!-- 3. INFORMACIÓN DE LA CANCIÓN y botón de favoritos -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -74,7 +74,6 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Información de la canción -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -83,42 +82,40 @@
 
                 <TextView
                     android:id="@+id/tvPlayerSongTitle"
+                    style="@style/Cuicatl.Text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="2"
                     android:text="@string/song_1_title"
-                    android:textColor="@color/text_dark"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvPlayerArtist"
+                    style="@style/Cuicatl.Text.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="@string/song_1_artist"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
+                    android:text="@string/song_1_artist" />
 
             </LinearLayout>
 
-            <!-- Botón de favoritos -->
+            <!-- Botón de favoritos (el icono lleno/vacío lo cambia Kotlin) -->
             <ImageButton
                 android:id="@+id/btnPlayerFavorite"
+                style="@style/Cuicatl.IconButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="12dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/cd_add_favorite"
-                android:padding="10dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/baseline_favorite_border_24"
-                app:tint="@color/text_dark" />
+                android:src="@drawable/baseline_favorite_border_24" />
 
         </LinearLayout>
+
         <!-- 4. BARRA DE TIEMPO Y PROGRESO -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -136,6 +133,7 @@
                 android:progressTint="@color/text_dark"
                 android:thumbTint="@color/text_dark" />
 
+            <!-- Tiempo transcurrido a la izquierda y duración total a la derecha -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -144,24 +142,22 @@
 
                 <TextView
                     android:id="@+id/tvTimeCurrent"
+                    style="@style/Cuicatl.Text.Caption"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/time_current"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:text="@string/time_current" />
 
                 <TextView
                     android:id="@+id/tvTimeTotal"
+                    style="@style/Cuicatl.Text.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/time_total"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:text="@string/time_total" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 5. CONTROLES DE REPRODUCCIÓN -->
+        <!-- 5. CONTROLES DE REPRODUCCIÓN: aleatorio, anterior, play/pausa, siguiente, repetir -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -171,22 +167,23 @@
 
             <ImageView
                 android:id="@+id/btnShuffle"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_marginHorizontal="12dp"
                 android:contentDescription="@string/cd_shuffle"
-                android:src="@android:drawable/ic_menu_revert"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_menu_revert" />
 
             <ImageView
                 android:id="@+id/btnPrevious"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_marginHorizontal="12dp"
                 android:contentDescription="@string/cd_previous"
-                android:src="@android:drawable/ic_media_previous"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_media_previous" />
 
+            <!-- Play/pausa: único icono con fondo de acento, por eso su color va aquí -->
             <ImageView
                 android:id="@+id/btnPlayPause"
                 android:layout_width="64dp"
@@ -200,24 +197,25 @@
 
             <ImageView
                 android:id="@+id/btnNext"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_marginHorizontal="12dp"
                 android:contentDescription="@string/cd_next"
-                android:src="@android:drawable/ic_media_next"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_media_next" />
 
             <ImageView
                 android:id="@+id/btnRepeat"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_marginHorizontal="12dp"
                 android:contentDescription="@string/cd_repeat"
-                android:src="@android:drawable/ic_menu_rotate"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_menu_rotate" />
         </LinearLayout>
 
-        <!-- 5b. VELOCIDAD Y BUCLE A-B -->
+        <!-- 5b. VELOCIDAD, BUCLE A-B, QUITAR BUCLE Y EDITAR INFORMACIÓN
+             (Kotlin cambia su color de fondo cuando están activos) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -227,91 +225,58 @@
 
             <TextView
                 android:id="@+id/btnSpeed"
+                style="@style/Cuicatl.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:layout_marginHorizontal="6dp"
-                android:background="@color/chip_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
                 android:minWidth="56dp"
                 android:paddingHorizontal="14dp"
-                android:text="@string/speed_default"
-                android:textColor="@color/text_dark"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:text="@string/speed_default" />
 
             <TextView
                 android:id="@+id/btnLoopA"
+                style="@style/Cuicatl.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:layout_marginHorizontal="6dp"
-                android:background="@color/chip_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
                 android:minWidth="56dp"
                 android:paddingHorizontal="14dp"
-                android:text="@string/loop_a"
-                android:textColor="@color/text_dark"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:text="@string/loop_a" />
 
             <TextView
                 android:id="@+id/btnLoopB"
+                style="@style/Cuicatl.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:layout_marginHorizontal="6dp"
-                android:background="@color/chip_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
                 android:minWidth="56dp"
                 android:paddingHorizontal="14dp"
-                android:text="@string/loop_b"
-                android:textColor="@color/text_dark"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:text="@string/loop_b" />
 
+            <!-- Solo aparece cuando hay un bucle marcado -->
             <TextView
                 android:id="@+id/btnClearAB"
+                style="@style/Cuicatl.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:layout_marginHorizontal="6dp"
-                android:background="@color/chip_bg"
-                android:clickable="true"
                 android:contentDescription="@string/cd_clear_ab"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
                 android:minWidth="40dp"
                 android:paddingHorizontal="10dp"
                 android:text="@string/symbol_close"
-                android:textColor="@color/text_dark"
-                android:textSize="13sp"
-                android:textStyle="bold"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/btnEditInfo"
+                style="@style/Cuicatl.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:layout_marginHorizontal="6dp"
-                android:background="@color/chip_bg"
-                android:clickable="true"
                 android:contentDescription="@string/edit_song_title"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
                 android:minWidth="40dp"
                 android:paddingHorizontal="10dp"
                 android:text="@string/symbol_edit"
-                android:textColor="@color/text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="16sp" />
         </LinearLayout>
 
         <!-- 6. BARRA DE VOLUMEN -->
@@ -322,11 +287,11 @@
             android:orientation="horizontal">
 
             <ImageView
+                style="@style/Cuicatl.Icon"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@string/cd_volume_low"
-                android:src="@android:drawable/ic_lock_silent_mode"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_lock_silent_mode" />
 
             <SeekBar
                 android:id="@+id/seekBarVolume"
@@ -337,11 +302,11 @@
                 android:thumbTint="@color/text_dark" />
 
             <ImageView
+                style="@style/Cuicatl.Icon"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@string/cd_volume_high"
-                android:src="@android:drawable/ic_lock_silent_mode_off"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_lock_silent_mode_off" />
         </LinearLayout>
 
     </LinearLayout>

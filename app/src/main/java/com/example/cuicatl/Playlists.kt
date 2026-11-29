@@ -19,12 +19,17 @@ data class Playlist(val id: String, val name: String, val paths: List<String>)
 /** Guarda las playlists en SharedPreferences como JSON. */
 object PlaylistStore {
 
-    private const val PREFS = "playlists"
+    // Archivo de preferencias y clave donde se guarda todo el JSON de las playlists
+    private const val PREFS = AppPrefs.PLAYLISTS
     private const val KEY = "data"
     private const val TAG = "CuicatlPlaylists"
 
+    // Atajo para abrir las preferencias de las playlists
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /**
+     * Lee todas las playlists guardadas. Si el JSON está dañado, devuelve una lista vacía en vez de cerrar la app.
+     */
     fun all(c: Context): List<Playlist> {
         val json = prefs(c).getString(KEY, null) ?: return emptyList()
         return try {
@@ -44,6 +49,9 @@ object PlaylistStore {
         }
     }
 
+    /**
+     * Convierte la lista a JSON y la guarda (se reescribe completa en cada cambio)
+     */
     private fun guardar(c: Context, listas: List<Playlist>) {
         val arr = JSONArray()
         listas.forEach { p ->
@@ -54,18 +62,30 @@ object PlaylistStore {
         prefs(c).edit { putString(KEY, arr.toString()) }
     }
 
+    /**
+     * Busca una playlist por su id (null si ya no existe)
+     */
     fun get(c: Context, id: String): Playlist? = all(c).firstOrNull { it.id == id }
 
+    /**
+     * Crea una playlist vacía con un id único (UUID) y la guarda.
+     */
     fun create(c: Context, name: String): Playlist {
         val nueva = Playlist(UUID.randomUUID().toString(), name.trim(), emptyList())
         guardar(c, all(c) + nueva)
         return nueva
     }
 
+    /**
+     * Cambia el nombre de una playlist.
+     */
     fun rename(c: Context, id: String, name: String) {
         guardar(c, all(c).map { if (it.id == id) it.copy(name = name.trim()) else it })
     }
 
+    /**
+     * Borra una playlist (las canciones no se borran del teléfono).
+     */
     fun delete(c: Context, id: String) {
         guardar(c, all(c).filter { it.id != id })
     }
@@ -79,6 +99,9 @@ object PlaylistStore {
         return true
     }
 
+    /**
+     * Quita una canción de una playlist.
+     */
     fun removeSong(c: Context, id: String, path: String) {
         guardar(c, all(c).map { if (it.id == id) it.copy(paths = it.paths - path) else it })
     }
@@ -91,6 +114,7 @@ object PlaylistStore {
     }
 }
 
+/** Diálogos reutilizables de las playlists. */
 object PlaylistDialogs {
 
     /** Pide un nombre (para crear o renombrar) y llama a onOk solo si no está vacío. */
@@ -100,6 +124,7 @@ object PlaylistDialogs {
             setSelectAllOnFocus(true)
             setSingleLine()
         }
+        // dp -> píxeles, para dar márgenes al campo de texto dentro del diálogo
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
         val contenedor = FrameLayout(activity).apply {
             setPadding(pad, pad / 2, pad, 0)
@@ -111,6 +136,7 @@ object PlaylistDialogs {
                 )
             )
         }
+        // Si el nombre queda vacío no se hace nada
         AlertDialog.Builder(activity)
             .setTitle(titulo)
             .setView(contenedor)

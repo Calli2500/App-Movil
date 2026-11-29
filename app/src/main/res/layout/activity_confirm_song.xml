@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Confirmación de los cambios: muestra cómo quedará la canción antes de guardar -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content_root_confirm"
@@ -15,20 +16,18 @@
         android:padding="24dp">
 
         <TextView
+            style="@style/Cuicatl.Text.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/confirm_title"
-            android:textColor="@color/text_dark"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:text="@string/confirm_title" />
 
         <TextView
+            style="@style/Cuicatl.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="20dp"
-            android:text="@string/confirm_subtitle"
-            android:textColor="@color/text_dark" />
+            android:text="@string/confirm_subtitle" />
 
         <ImageView
             android:id="@+id/ivConfirmCover"
@@ -38,47 +37,46 @@
             android:background="@color/chip_bg"
             android:contentDescription="@string/cd_cover" />
 
+        <!-- Título nuevo y cómo se llamaba antes -->
         <TextView
+            style="@style/Cuicatl.Text.FieldLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/confirm_new_title"
-            android:textColor="@color/text_dark"
-            android:textStyle="bold" />
+            android:text="@string/confirm_new_title" />
 
         <TextView
             android:id="@+id/tvConfirmTitle"
+            style="@style/Cuicatl.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_dark"
             android:textSize="20sp" />
 
         <TextView
             android:id="@+id/tvConfirmBefore"
+            style="@style/Cuicatl.Text.Note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:alpha="0.7"
-            android:textColor="@color/text_dark"
-            android:textSize="12sp" />
+            android:layout_marginTop="6dp" />
 
+        <!-- Artista -->
         <TextView
+            style="@style/Cuicatl.Text.FieldLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/label_artist"
-            android:textColor="@color/text_dark"
-            android:textStyle="bold" />
+            android:text="@string/label_artist" />
 
         <TextView
             android:id="@+id/tvConfirmArtist"
+            style="@style/Cuicatl.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_dark"
             android:textSize="18sp" />
 
+        <!-- Editar (vuelve al formulario) y Aceptar (guarda) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,25 +85,23 @@
 
             <Button
                 android:id="@+id/btnEdit"
-                tools:ignore="ButtonStyle"
+                style="@style/Cuicatl.Button.Tonal"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:backgroundTint="@color/chip_bg"
                 android:text="@string/btn_edit_caps"
-                android:textColor="@color/text_dark" />
+                tools:ignore="ButtonStyle" />
 
             <Button
                 android:id="@+id/btnAccept"
-                tools:ignore="ButtonStyle"
+                style="@style/Cuicatl.Button.Filled"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:backgroundTint="@color/accent"
                 android:text="@string/btn_accept_caps"
-                android:textColor="@color/on_accent" />
+                tools:ignore="ButtonStyle" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

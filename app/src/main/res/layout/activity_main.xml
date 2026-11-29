@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla principal: biblioteca con pestañas (MP3 / Videos / Playlists), mini reproductor y menú lateral -->
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- EL DISEÑO ORIGINAL -->
+    <!-- CONTENIDO PRINCIPAL -->
     <RelativeLayout
         android:id="@+id/content_root"
         android:layout_width="match_parent"
@@ -15,7 +16,7 @@
         android:paddingHorizontal="16dp"
         android:paddingTop="12dp">
 
-        <!-- BARRA SUPERIOR -->
+        <!-- BARRA SUPERIOR: menú, título y lupa -->
         <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="match_parent"
@@ -26,32 +27,30 @@
 
             <ImageView
                 android:id="@+id/btnMenu"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="@string/cd_menu"
-                android:src="@android:drawable/ic_menu_sort_by_size"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_menu_sort_by_size" />
 
             <TextView
+                style="@style/Cuicatl.Text.TopTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="@string/app_title"
-                android:textColor="@color/text_dark"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:text="@string/app_title" />
 
             <ImageView
                 android:id="@+id/btnSearch"
+                style="@style/Cuicatl.Icon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="@string/cd_search"
-                android:src="@android:drawable/ic_menu_search"
-                app:tint="@color/text_dark" />
+                android:src="@android:drawable/ic_menu_search" />
         </LinearLayout>
 
-        <!-- MINI PLAYER -->
+        <!-- MINI REPRODUCTOR (abajo; oculto hasta que suene algo) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/miniPlayer"
             android:layout_width="match_parent"
@@ -69,6 +68,7 @@
                 android:orientation="vertical"
                 android:padding="12dp">
 
+                <!-- Título, artista y botones anterior / play / siguiente / cerrar -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -84,59 +84,56 @@
 
                         <TextView
                             android:id="@+id/tvMiniTitle"
+                            style="@style/Cuicatl.Text.Title"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:textColor="@color/text_dark"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:layout_height="wrap_content" />
 
                         <TextView
                             android:id="@+id/tvMiniArtist"
+                            style="@style/Cuicatl.Text.Caption"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
-                            android:maxLines="1"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
+                            android:maxLines="1" />
                     </LinearLayout>
 
                     <ImageView
                         android:id="@+id/btnMiniPrev"
+                        style="@style/Cuicatl.Icon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_marginEnd="12dp"
                         android:contentDescription="@string/cd_previous"
-                        android:src="@android:drawable/ic_media_previous"
-                        app:tint="@color/text_dark" />
+                        android:src="@android:drawable/ic_media_previous" />
 
                     <ImageView
                         android:id="@+id/btnMiniPlay"
+                        style="@style/Cuicatl.Icon"
                         android:layout_width="28dp"
                         android:layout_height="28dp"
                         android:layout_marginEnd="12dp"
                         android:contentDescription="@string/cd_play"
-                        android:src="@android:drawable/ic_media_play"
-                        app:tint="@color/text_dark" />
+                        android:src="@android:drawable/ic_media_play" />
 
                     <ImageView
                         android:id="@+id/btnMiniNext"
+                        style="@style/Cuicatl.Icon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@string/cd_next"
-                        android:src="@android:drawable/ic_media_next"
-                        app:tint="@color/text_dark" />
+                        android:src="@android:drawable/ic_media_next" />
+
                     <ImageView
                         android:id="@+id/btnMiniClose"
+                        style="@style/Cuicatl.Icon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_marginStart="12dp"
                         android:contentDescription="@string/cd_close_player"
-                        android:src="@android:drawable/ic_menu_close_clear_cancel"
-                        app:tint="@color/text_dark" />
+                        android:src="@android:drawable/ic_menu_close_clear_cancel" />
                 </LinearLayout>
 
+                <!-- Progreso de la canción -->
                 <ProgressBar
                     android:id="@+id/miniProgress"
                     style="?android:attr/progressBarStyleHorizontal"
@@ -149,7 +146,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- BIBLIOTECA: búsqueda, orden y pestañas MP3 / Otros formatos -->
+        <!-- BIBLIOTECA: búsqueda, orden y pestañas (entre la barra superior y el mini reproductor) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -157,7 +154,6 @@
             android:layout_below="@id/topBar"
             android:layout_marginTop="12dp"
             android:orientation="vertical">
-
 
             <!-- Barra de búsqueda (oculta hasta tocar la lupa) -->
             <androidx.appcompat.widget.SearchView
@@ -171,22 +167,20 @@
                 app:queryBackground="@null"
                 app:queryHint="@string/search_hint" />
 
-
+            <!-- Título de la biblioteca y selector de orden -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp">
 
                 <TextView
+                    style="@style/Cuicatl.Text.TopTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:layout_toStartOf="@id/spOrden"
-                    android:text="@string/library_title"
-                    android:textColor="@color/text_dark"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:text="@string/library_title" />
 
                 <Spinner
                     android:id="@+id/spOrden"
@@ -195,10 +189,11 @@
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:contentDescription="@string/cd_sort_spinner"
-                    android:textColor="@color/text_dark"
-                    android:minWidth="160dp" />
+                    android:minWidth="160dp"
+                    android:textColor="@color/text_dark" />
             </RelativeLayout>
 
+            <!-- Pestañas: MP3 / Videos / Playlists -->
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tabLayout"
                 android:layout_width="match_parent"
@@ -208,6 +203,7 @@
                 app:tabSelectedTextColor="@color/text_dark"
                 app:tabTextColor="@color/text_secondary" />
 
+            <!-- Contenido de cada pestaña (un fragment por pestaña) -->
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/pagerLibrary"
                 android:layout_width="match_parent"
@@ -217,7 +213,7 @@
 
     </RelativeLayout>
 
-    <!-- EL MENÚ LATERAL OCULTO -->
+    <!-- MENÚ LATERAL (oculto hasta abrirlo) -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
         android:layout_width="280dp"

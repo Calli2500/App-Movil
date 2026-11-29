@@ -1,22 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fila de una canción MP3 en la lista: formato, título, artista, favorito y opciones -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Cuicatl.ListRow"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="8dp">
+    android:layout_height="wrap_content">
 
     <!-- Cuadro MP3 -->
     <TextView
         android:id="@+id/tvSongFormat"
+        style="@style/Cuicatl.Badge"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:background="@color/accent"
-        android:gravity="center"
         android:text="@string/section_mp3"
-        android:textColor="@color/on_accent"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -28,49 +24,40 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- El texto de ejemplo (tools:text) solo se ve en la vista previa de Android Studio;
+             el adaptador pone el real -->
         <TextView
             android:id="@+id/tvSongTitle"
+            style="@style/Cuicatl.Text.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/song_1_title"
-            android:textColor="@color/text_dark"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            tools:text="@string/song_1_title" />
 
         <TextView
             android:id="@+id/tvSongArtist"
+            style="@style/Cuicatl.Text.Subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/song_1_artist"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            tools:text="@string/song_1_artist" />
     </LinearLayout>
 
     <!-- Botón Favoritos -->
     <ImageButton
         android:id="@+id/btnFavorite"
+        style="@style/Cuicatl.IconButton"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/cd_add_favorite"
-        android:padding="10dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/baseline_favorite_border_24"
-        app:tint="@color/text_dark" />
+        android:src="@drawable/baseline_favorite_border_24" />
 
     <!-- Opciones (3 puntos) -->
     <ImageView
         android:id="@+id/btnSongOptions"
+        style="@style/Cuicatl.IconButton"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/cd_more_options"
-        android:padding="10dp"
-        android:src="@android:drawable/ic_menu_more"
-        app:tint="@color/text_dark" />
+        android:src="@android:drawable/ic_menu_more" />
 
 </LinearLayout>

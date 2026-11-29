@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Búsqueda gratuita de música (Jamendo): campo de búsqueda, resultados y "cargar más" -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/content_root_search"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,6 +9,7 @@
     android:paddingHorizontal="16dp"
     android:paddingTop="12dp">
 
+    <!-- Barra superior: botón de volver a la izquierda y título al centro -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,69 +17,55 @@
 
         <ImageView
             android:id="@+id/btnBack"
+            style="@style/Cuicatl.ToolbarIcon"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="start|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
-            android:padding="8dp"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
-            app:tint="@color/text_dark" />
+            android:src="@android:drawable/ic_menu_close_clear_cancel" />
 
         <TextView
+            style="@style/Cuicatl.Text.TopTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="@string/title_free_music"
-            android:textColor="@color/text_dark"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="@string/title_free_music" />
     </FrameLayout>
 
+    <!-- Campo de búsqueda + lupa -->
     <LinearLayout
+        style="@style/Cuicatl.InputBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/chip_bg"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="4dp">
+        android:layout_height="wrap_content">
 
         <EditText
             android:id="@+id/etQuery"
+            style="@style/Cuicatl.EditText.Bar"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
             android:autofillHints="search"
-            android:background="@null"
             android:hint="@string/hint_search_music"
             android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="@color/text_dark"
-            android:textColorHint="@color/text_secondary"
-            android:textSize="14sp" />
+            android:inputType="text" />
 
         <ImageView
             android:id="@+id/btnDoSearch"
+            style="@style/Cuicatl.ToolbarIcon"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_search"
-            android:padding="8dp"
-            android:src="@android:drawable/ic_menu_search"
-            app:tint="@color/text_dark" />
+            android:src="@android:drawable/ic_menu_search" />
     </LinearLayout>
 
+    <!-- "Populares de la semana", "Resultados para..." o el mensaje de error -->
     <TextView
         android:id="@+id/tvSearchStatus"
+        style="@style/Cuicatl.Text.Label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:layout_marginBottom="8dp"
-        android:textColor="@color/text_dark"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:layout_marginBottom="8dp" />
 
     <ProgressBar
         android:id="@+id/progressSearch"
@@ -98,31 +85,31 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- Aquí se agregan las filas de resultados desde Kotlin -->
             <LinearLayout
                 android:id="@+id/containerResults"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <!-- Este botón no va en negrita (por eso textStyle normal sobre el estilo principal) -->
             <Button
                 android:id="@+id/btnLoadMore"
+                style="@style/Cuicatl.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="8dp"
-                android:backgroundTint="@color/accent"
                 android:text="@string/btn_load_more"
-                android:textColor="@color/on_accent"
-                android:visibility="gone"
-                app:cornerRadius="12dp" />
+                android:textStyle="normal"
+                android:visibility="gone" />
 
             <TextView
+                style="@style/Cuicatl.Text.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="16dp"
                 android:gravity="center"
-                android:text="@string/jamendo_credit"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:text="@string/jamendo_credit" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
