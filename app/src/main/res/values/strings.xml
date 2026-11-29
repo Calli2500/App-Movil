@@ -2,11 +2,9 @@
     <string name="app_name">Cuicatl</string>
     <string name="app_title">CUICATL</string>
     <string name="library_title">Biblioteca</string>
-    <string name="btn_sort">Ordenar</string>
 
     <!-- Secciones -->
     <string name="section_mp3">ARCHIVOS MP3</string>
-    <string name="count_mp3">4 canciones</string>
 
     <!-- Datos de canción por defecto -->
     <string name="song_1_title">Viento del Este</string>
@@ -38,18 +36,10 @@
     <string name="section_recent_downloads">DESCARGAS RECIENTES</string>
 
     <!-- Item Descarga en progreso -->
-    <string name="download_1_title">cancion descagada</string>
-    <string name="download_1_percent">65%</string>
-    <string name="download_1_status">Descargando como MP3 • 4.2 MB / 6.5 MB</string>
 
     <!-- Item Descarga completada -->
-    <string name="download_2_title">cancion descargada2</string>
-    <string name="download_2_badge">LISTO</string>
-    <string name="download_2_status">Completado • MP3 • 5.1 MB</string>
 
     <!-- Reproductor mini (Karma) -->
-    <string name="song_karma_title">Karma</string>
-    <string name="song_karma_artist">Chico Blanco</string>
 
     <!-- Accesibilidad -->
     <string name="cd_paste">Pegar desde el portapapeles</string>
@@ -114,7 +104,6 @@
 
     <string name="queue_title">Cola de reproducción</string>
     <string name="queue_count">%1$d en cola</string>
-    <string name="queue_playing">▶</string>
     <string name="cd_queue_remove">Quitar de la cola</string>
 
     <string name="queue_now">REPRODUCIENDO AHORA</string>
@@ -232,4 +221,41 @@
     <string name="video_hidden_none">No hay videos ocultos</string>
     <string name="video_show">Mostrar</string>
     <string name="menu_videos_ocultos">Videos ocultos</string>
+
+    <!-- ===== Textos que estaban escritos directo en el código (Favoritos, Reproductor, Playlist) ===== -->
+    <string name="common_cancel">Cancelar</string>
+    <string name="btn_add">Agregar</string>
+    <string name="btn_delete">Eliminar</string>
+    <string name="unknown_title">Desconocido</string>
+    <string name="unknown_artist">Artista desconocido</string>
+    <string name="player_not_ready">El reproductor todavía no está disponible</string>
+
+    <!-- Favoritos -->
+    <string name="cd_remove_favorite">Quitar de favoritos</string>
+    <string name="fav_added">Agregada a favoritos</string>
+    <string name="fav_removed">Eliminada de favoritos</string>
+
+    <!-- Reproductor: velocidad y bucle A-B -->
+    <string name="speed_title">Velocidad de reproducción</string>
+    <string name="loop_a_marked">Punto A marcado en %1$s</string>
+    <string name="loop_need_a">Primero marca el punto A</string>
+    <string name="loop_b_invalid">El punto B debe ir después del A</string>
+    <string name="loop_repeating">Repitiendo de %1$s a %2$s</string>
+    <string name="loop_remove">QUITAR</string>
+    <string name="loop_a_time">A %1$s</string>
+    <string name="loop_b_time">B %1$s</string>
+
+    <!-- Detalle de playlist -->
+    <string name="pl_none_to_add">No hay más canciones para agregar</string>
+    <string name="pl_add_title">Agregar canciones</string>
+    <string name="pl_added">Se agregaron %1$d</string>
+    <string name="pl_connecting">Conectando reproductor…</string>
+    <string name="pl_rename">Cambiar nombre</string>
+    <string name="pl_delete">Eliminar playlist</string>
+    <string name="pl_delete_title">¿Eliminar playlist?</string>
+    <string name="pl_delete_msg">Se borrará \"%1$s\". Las canciones se quedan en tu teléfono.</string>
+    <string name="pl_song_remove">Quitar de la playlist</string>
+    <string name="pl_song_add_other">Agregar a otra playlist…</string>
+    <string name="pl_song_share">Compartir</string>
+    <string name="pl_song_removed">Quitada de la playlist</string>
 </resources>

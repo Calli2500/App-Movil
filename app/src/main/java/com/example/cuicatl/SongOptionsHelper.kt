@@ -37,21 +37,31 @@ import android.widget.TextView
 import android.util.Log
 
 /**
- * onDeleted se llama cuando una canción ya se eliminó (sirve para sacarla de la cola del reproductor).
+ * Todas las acciones que se pueden hacer sobre una canción desde sus menús de tres puntos:
+ * cambiar nombre, cambiar imagen, editar, compartir, agregar a playlist, temporizador de apagado,
+ * ver la cola, guardar un fragmento A-B como MP3 y eliminar.
+ *
+ * Se crea una sola vez en onCreate de cada pantalla (los "launchers" de resultados deben registrarse
+ * antes de que la pantalla empiece). La pantalla le pasa el [activity] para mostrar diálogos y mensajes.
+ *
+ * @param onDeleted se llama cuando una canción ya se eliminó (sirve para sacarla de la cola del reproductor).
  */
 class SongOptionsHelper(
     private val activity: AppCompatActivity,
     private val onDeleted: (Song) -> Unit = {}
 ) {
 
+    // Datos temporales de "cambiar imagen": la canción y qué hacer cuando se guarde la imagen
     private var pendingSong: Song? = null
     private var pendingDone: (() -> Unit)? = null
 
+    // Datos temporales de "eliminar": la canción, su dirección en MediaStore y qué hacer al terminar
     private var deleteSong: Song? = null
     private var deleteUri: Uri? = null
     private var deleteDone: (() -> Unit)? = null
 
     // Los launchers deben registrarse al crear la Activity (por eso se construye en onCreate)
+    // Selector de imágenes del sistema: al elegir una, se guarda como portada de la canción pendiente
     private val picker = activity.registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
@@ -69,6 +79,7 @@ class SongOptionsHelper(
     ) { result ->
         val song = deleteSong ?: return@registerForActivityResult
         if (result.resultCode == Activity.RESULT_OK) {
+            // Android 10 y Android 11+ se comportan distinto después de que el usuario da el permiso
             if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
                 // En Android 10 se concede el permiso y hay que repetir el borrado
                 val uri = deleteUri
@@ -89,6 +100,7 @@ class SongOptionsHelper(
         }
     }
 
+    // Los números (1, 2, 3...) son identificadores de cada opción; el tercer número solo ordena las opciones.
     /** Menú de los 3 puntos de cada canción en la lista. */
     fun showSongMenu(anchor: View, song: Song, onChanged: () -> Unit) {
         PopupMenu(activity, anchor).apply {
@@ -113,6 +125,7 @@ class SongOptionsHelper(
         }
     }
 
+    // El texto de "Temporizador" cambia si ya hay uno activo; "Repetir" es una opción con casilla (marcada si el bucle está activo).
     /** Menú de los 3 puntos del reproductor. */
     fun showPlayerMenu(anchor: View, service: MusicService, onChanged: () -> Unit) {
         val song = service.currentSong ?: return
@@ -153,6 +166,8 @@ class SongOptionsHelper(
         }
     }
 
+    // Diálogo para cambiar el nombre. Si queda vacío se vuelve al nombre original.
+    // Si el usuario intenta salir con cambios sin guardar (botón Cancelar, atrás o tocar fuera), se pregunta antes de descartarlos.
     // ---------- Cambiar nombre (con aviso al salir sin guardar) ----------
     fun rename(song: Song, onDone: () -> Unit) {
         val actual = SongStore.displayTitle(activity, song)
@@ -161,6 +176,7 @@ class SongOptionsHelper(
             setSelectAllOnFocus(true)
             setSingleLine()
         }
+        // dp -> píxeles, para dar márgenes al campo de texto dentro del diálogo
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
         val container = FrameLayout(activity).apply {
             setPadding(pad, pad / 2, pad, 0)
@@ -183,6 +199,7 @@ class SongOptionsHelper(
             .setNegativeButton("Cancelar", null)
             .create()
 
+        // Revisa si hay cambios antes de cerrar el diálogo
         fun intentarSalir() {
             if (input.text.toString().trim() != actual) {
                 AlertDialog.Builder(activity)
@@ -196,6 +213,7 @@ class SongOptionsHelper(
             }
         }
 
+        // Tocar fuera del diálogo no lo cierra (para no perder lo escrito sin querer)
         dialog.setCanceledOnTouchOutside(false)
         // Botón atrás: también pasa por la confirmación
         dialog.setOnKeyListener { _, keyCode, event ->
@@ -211,6 +229,9 @@ class SongOptionsHelper(
         dialog.show()
     }
 
+    /**
+     * Abre el selector de imágenes; el resultado lo recibe el launcher "picker".
+     */
     fun pickImage(song: Song, onDone: () -> Unit) {
         pendingSong = song
         pendingDone = onDone
@@ -223,6 +244,7 @@ class SongOptionsHelper(
      * la ✕ la quita y, manteniéndola presionada, se arrastra para cambiar su lugar.
      */
     fun mostrarCola(service: MusicService) {
+        // Hoja inferior con la cola: se crea y se enlazan sus vistas
         val dialog = BottomSheetDialog(activity)
         val vista = LayoutInflater.from(activity).inflate(R.layout.sheet_queue, FrameLayout(activity), false)
         val rv = vista.findViewById<RecyclerView>(R.id.rvQueue)
@@ -264,6 +286,7 @@ class SongOptionsHelper(
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
         }).attachToRecyclerView(rv)
 
+        // Color del botón "Aleatorio": oscuro cuando está activo, claro cuando no
         fun estiloBoton(tv: TextView, activo: Boolean) {
             val oscuro = ContextCompat.getColor(activity, R.color.text_dark)
             if (activo) {
@@ -278,6 +301,7 @@ class SongOptionsHelper(
         btnShuffle.setOnClickListener { service.setShuffle(!service.shuffleEnabled) }
         btnMix.setOnClickListener { service.shuffleUpcoming() }
 
+        // Redibuja la hoja con el estado actual del servicio; se ejecuta cada vez que el servicio avisa un cambio
         val refrescar: () -> Unit = {
             val actual = service.currentSong
             if (actual == null) {
@@ -292,10 +316,12 @@ class SongOptionsHelper(
                 estiloBoton(btnShuffle, service.shuffleEnabled)
             }
         }
+        // Mientras la hoja esté abierta se escuchan los cambios del servicio; al cerrarla se deja de escuchar
         service.addListener(refrescar)
         dialog.setOnDismissListener { service.removeListener(refrescar) }
 
         dialog.setContentView(vista)
+        // La hoja se abre completa desde el inicio
         dialog.behavior.skipCollapsed = true
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         refrescar()
@@ -303,8 +329,12 @@ class SongOptionsHelper(
     }
 
     // ---------- Guardar fragmento A–B como MP3 ----------
+    // Evita guardar dos fragmentos a la vez
     private var recortando = false
 
+    /**
+     * Pide el nombre del fragmento (entre los puntos A y B marcados en el reproductor) y lo guarda como un MP3 nuevo.
+     */
     fun guardarFragmento(song: Song, service: MusicService) {
         if (!service.abActive) {
             mensaje("Marca primero los puntos A y B")
@@ -322,6 +352,11 @@ class SongOptionsHelper(
         ) { nombre -> recortar(song, a, b, nombre) }
     }
 
+    /**
+     * Recorta el audio en un hilo aparte mostrando una barra de progreso.
+     * Al terminar vuelve al hilo principal para cerrar el diálogo y avisar el resultado
+     * (solo si la pantalla sigue abierta).
+     */
     private fun recortar(song: Song, a: Int, b: Int, nombre: String) {
         recortando = true
         val barra = android.widget.ProgressBar(
@@ -338,6 +373,7 @@ class SongOptionsHelper(
             .setCancelable(false)
             .show()
 
+        // Trabajo pesado fuera del hilo principal
         Thread {
             val resultado = try {
                 AudioExtractor.recortar(activity, song.path, a, b, nombre) { pct ->
@@ -378,6 +414,9 @@ class SongOptionsHelper(
             .show()
     }
 
+    /**
+     * Agrega la canción a la playlist elegida y avisa si ya estaba
+     */
     private fun agregar(playlist: Playlist, song: Song) {
         val agregada = PlaylistStore.addSong(activity, playlist.id, song.path)
         mensaje(
@@ -393,6 +432,7 @@ class SongOptionsHelper(
         val artista = SongStore.displayArtist(activity, song)
         val uri = uriDe(song)
 
+        // Si la canción está en MediaStore se comparte el archivo (con permiso temporal de lectura); si no, solo texto
         val intent = Intent(Intent.ACTION_SEND).apply {
             putExtra(Intent.EXTRA_SUBJECT, titulo)
             if (uri != null) {
@@ -409,6 +449,10 @@ class SongOptionsHelper(
         activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.share_title)))
     }
 
+    /**
+     * Diálogo del temporizador de apagado: un control deslizante de 1 a 120 minutos.
+     * Si ya hay uno activo, también aparece el botón "Quitar temporizador".
+     */
     fun showSleepDialog(service: MusicService) {
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
 
@@ -457,6 +501,9 @@ class SongOptionsHelper(
         builder.show()
     }
 
+    /**
+     * Convierte minutos a texto: "30 minutos", "1 hora", "1 h 30 min"
+     */
     private fun textoMinutos(m: Int): String {
         val h = m / 60
         val r = m % 60
@@ -467,6 +514,12 @@ class SongOptionsHelper(
         }
     }
 
+    // Eliminar una canción es el proceso más delicado porque depende de la versión de Android:
+    //  1. Se intenta borrar directo por MediaStore (funciona con los archivos creados por la app).
+    //  2. Si es un archivo de otra app, el sistema pide permiso al usuario (Android 10: RecoverableSecurityException,
+    //     Android 11+: createDeleteRequest).
+    //  3. Si no está en MediaStore o falla, se borra el archivo directamente (último recurso).
+    // Al terminar se limpian sus datos de la app (título, imagen, favoritos, playlists y cola).
     // ---------- Eliminar canción ----------
     fun confirmarEliminar(song: Song, onDone: () -> Unit) {
         AlertDialog.Builder(activity)
@@ -480,6 +533,7 @@ class SongOptionsHelper(
             .show()
     }
 
+    // Inicia el borrado: guarda los datos temporales por si el sistema pide permiso al usuario
     private fun eliminar(song: Song, onDone: () -> Unit) {
         deleteSong = song
         deleteDone = onDone
@@ -504,6 +558,7 @@ class SongOptionsHelper(
         }
     }
 
+    // Pide al sistema el diálogo de permiso para borrar (según la versión de Android)
     private fun intentSenderPara(uri: Uri, e: SecurityException): IntentSender? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             return MediaStore.createDeleteRequest(activity.contentResolver, listOf(uri)).intentSender
@@ -519,7 +574,7 @@ class SongOptionsHelper(
         val ok = try {
             File(song.path).delete()
         } catch (e: Exception) {
-                Log.w("CuicatlDelete", "No se pudo borrar el archivo", e)
+            Log.w("CuicatlDelete", "No se pudo borrar el archivo", e)
             false
         }
         if (ok) {
@@ -531,6 +586,9 @@ class SongOptionsHelper(
         }
     }
 
+    /**
+     * Limpieza posterior al borrado: olvida todo lo que la app guardaba de esa canción
+     */
     private fun terminarBorrado(song: Song) {
         SongStore.forget(activity, song)   // olvida título, artista e imagen guardados
         FavoritesManager.quitar(activity, song)   // la saca de favoritos si estaba
@@ -542,12 +600,18 @@ class SongOptionsHelper(
         done?.invoke()                     // la pantalla vuelve a leer la lista
     }
 
+    /**
+     * Deja en blanco los datos temporales del borrado
+     */
     private fun limpiarBorrado() {
         deleteSong = null
         deleteUri = null
         deleteDone = null
     }
 
+    /**
+     * Busca la dirección (Uri) de la canción en MediaStore usando su ruta; null si no está registrada
+     */
     private fun uriDe(song: Song): Uri? {
         val base = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         activity.contentResolver.query(
@@ -562,6 +626,9 @@ class SongOptionsHelper(
         return null
     }
 
+    /**
+     * Muestra un mensaje corto abajo en la pantalla
+     */
     private fun mensaje(texto: String) {
         Snackbar.make(
             activity.findViewById(android.R.id.content), texto, Snackbar.LENGTH_SHORT

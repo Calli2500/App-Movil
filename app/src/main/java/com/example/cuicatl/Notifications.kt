@@ -12,13 +12,24 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
+/**
+ * Canales y avisos de la app.
+ *
+ * - CHANNEL_PLAYER: notificación con los controles de la música (importancia baja: no suena ni vibra).
+ * - CHANNEL_EXTRACT: aviso cuando termina de extraerse el audio de un video.
+ */
 object AppNotifications {
 
+    // Identificadores de los canales (no cambian aunque cambie el texto que ve el usuario)
     const val CHANNEL_EXTRACT = "channel_extract"
     const val CHANNEL_PLAYER = "channel_player"
+    // Número de la notificación de extracción (si se repite, se reemplaza la anterior)
     private const val EXTRACT_NOTIFICATION_ID = 2001
 
     // Los canales solo existen desde Android 8 (API 26)
+    /**
+     * Crea los canales si no existen (llamarla varias veces no hace daño).
+     */
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -39,9 +50,13 @@ object AppNotifications {
         )
     }
 
+    /**
+     * Muestra "Audio extraído"; al tocarla abre la biblioteca.
+     */
     fun notifyExtractionDone(context: Context, title: String) {
         ensureChannels(context)
 
+        // Al tocar la notificación se abre MainActivity. FLAG_IMMUTABLE = nadie más puede modificar este intent (más seguro)
         val open = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java)

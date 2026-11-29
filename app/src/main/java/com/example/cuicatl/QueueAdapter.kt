@@ -16,6 +16,7 @@ class QueueAdapter(
     private val onRemove: (Int) -> Unit
 ) : RecyclerView.Adapter<QueueAdapter.VH>() {
 
+    // Copia local de la cola que se está mostrando (se modifica al arrastrar filas)
     private val items = mutableListOf<Song>()
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -32,12 +33,14 @@ class QueueAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val song = items[position]
+        // Número de orden (1, 2, 3...), título y artista de la fila
         val ctx = holder.itemView.context
 
         holder.tvNum.text = ctx.getString(R.string.queue_num, position + 1)
         holder.tvTitle.text = SongStore.displayTitle(ctx, song)
         holder.tvArtist.text = SongStore.displayArtist(ctx, song)
 
+        // bindingAdapterPosition puede ser NO_POSITION si la fila se está quitando; en ese caso no se hace nada
         holder.itemView.setOnClickListener {
             val pos = holder.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) onClick(pos)

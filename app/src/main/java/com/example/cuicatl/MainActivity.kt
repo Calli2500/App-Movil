@@ -72,9 +72,11 @@ class MainActivity : AppCompatActivity(), LibraryHost, VideoHost {
     companion object {
         /** Pestaña que se abre al entrar: 0 = MP3, 1 = Videos, 2 = Playlists. */
         const val EXTRA_TAB = "tab"
+        /** Si es true, al terminar de cargar los videos se abre el diálogo de "Videos ocultos". */
+        const val EXTRA_VIDEOS_OCULTOS = "videos_ocultos"
         private const val TAG = "CuicatlLifecycle"
         private const val REQ_AUDIO = 100 // código de la solicitud de permisos (audio + video)
-        private const val PREFS = "library_prefs"
+        private const val PREFS = AppPrefs.LIBRARY
         private const val KEY_ORDEN = "orden"
     }
 
@@ -101,6 +103,8 @@ class MainActivity : AppCompatActivity(), LibraryHost, VideoHost {
     private var allMp3: List<Song> = emptyList()
     private var allVideos: List<VideoItem> = emptyList()      // videos visibles (sin los ocultos)
     private var videosOcultos: List<VideoItem> = emptyList()  // videos que el usuario ocultó
+    /** Pendiente: otra pantalla pidió abrir "Videos ocultos" apenas termine la carga. */
+    private var abrirOcultosAlCargar = false
     private val dateAdded = mutableMapOf<String, Long>()      // ruta del MP3 -> fecha en que se agregó
 
     // --- Filtros de la lista ---
@@ -238,7 +242,7 @@ class MainActivity : AppCompatActivity(), LibraryHost, VideoHost {
         }.attach()
         // Si venimos del menú de otra pantalla con "Playlists", se abre esa pestaña
         pager.setCurrentItem(intent.getIntExtra(EXTRA_TAB, 0).coerceIn(0, 2), false)
-
+        abrirOcultosAlCargar = intent.getBooleanExtra(EXTRA_VIDEOS_OCULTOS, false)
         // --- Búsqueda (SearchView) y orden (Spinner) ---
         svSearch = findViewById(R.id.svLibrary)
         onBackPressedDispatcher.addCallback(this, cerrarBusquedaCallback)
@@ -528,50 +532,69 @@ class MainActivity : AppCompatActivity(), LibraryHost, VideoHost {
     // Primero se lee todo y se guarda sin filtrar; luego mostrarLista() lo dibuja.
     // =====================================================================
 
+    // =====================================================================
+    // LECTURA DEL TELÉFONO (MediaStore) — ahora en segundo plano
+    // Pega estas dos funciones en lugar de cargarCancionesLocales() y cargarVideos().
+    // Leer MediaStore con muchas canciones puede tardar; hacerlo en el hilo principal
+    // congelaba la pantalla. Ahora se lee en otro hilo y solo el resultado vuelve al principal.
+    // =====================================================================
+
     /** Lee los MP3 del teléfono. Cualquier otro formato de audio se ignora. */
     private fun cargarCancionesLocales() {
-        val projection = arrayOf(
-            MediaStore.Audio.Media.TITLE,
-            MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.DATA,
-            MediaStore.Audio.Media.MIME_TYPE,
-            MediaStore.Audio.Media.DATE_ADDED
-        )
+        Background.run {
+            val canciones = mutableListOf<Song>()
+            val fechas = mutableMapOf<String, Long>()
 
-        val cursor = contentResolver.query(
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-            projection,
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0",
-            null,
-            null
-        )
+            try {
+                val projection = arrayOf(
+                    MediaStore.Audio.Media.TITLE,
+                    MediaStore.Audio.Media.ARTIST,
+                    MediaStore.Audio.Media.DATA,
+                    MediaStore.Audio.Media.MIME_TYPE,
+                    MediaStore.Audio.Media.DATE_ADDED
+                )
 
-        val mp3Songs = mutableListOf<Song>()
-        dateAdded.clear()
+                contentResolver.query(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    projection,
+                    "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+                    null,
+                    null
+                )?.use {
+                    val titleCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                    val artistCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                    val dataCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+                    val mimeCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
+                    val dateCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
 
-        cursor?.use {
-            val titleCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-            val artistCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-            val dataCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
-            val mimeCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
-            val dateCol = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+                    while (it.moveToNext()) {
+                        val title = it.getString(titleCol) ?: "Desconocido"
+                        val artist = it.getString(artistCol) ?: "Desconocido"
+                        val path = it.getString(dataCol) ?: ""
+                        val mimeType = it.getString(mimeCol) ?: ""
 
-            while (it.moveToNext()) {
-                val title = it.getString(titleCol) ?: "Desconocido"
-                val artist = it.getString(artistCol) ?: "Desconocido"
-                val path = it.getString(dataCol) ?: ""
-                val mimeType = it.getString(mimeCol) ?: ""
-
-                // Solo MP3: cualquier otro formato de audio se ignora
-                if (mimeType.contains("audio/mpeg") || path.endsWith(".mp3", ignoreCase = true)) {
-                    mp3Songs.add(Song(path, title, artist))
-                    dateAdded[path] = it.getLong(dateCol)
+                        // Solo MP3: cualquier otro formato de audio se ignora
+                        if (mimeType.contains("audio/mpeg") || path.endsWith(".mp3", ignoreCase = true)) {
+                            canciones.add(Song(path, title, artist))
+                            fechas[path] = it.getLong(dateCol)
+                        }
+                    }
                 }
+            } catch (e: SecurityException) {
+                // El usuario quitó el permiso mientras la app estaba abierta: se deja la lista como está
+                Log.w(TAG, "Sin permiso para leer el audio")
+                return@run
+            }
+
+            // De vuelta en el hilo principal: aquí sí se pueden tocar variables de pantalla y vistas
+            Background.ui {
+                if (isDestroyed) return@ui
+                dateAdded.clear()
+                dateAdded.putAll(fechas)
+                allMp3 = canciones
+                mostrarLista()
             }
         }
-
-        allMp3 = mp3Songs
-        mostrarLista()
     }
 
     /**
@@ -579,46 +602,63 @@ class MainActivity : AppCompatActivity(), LibraryHost, VideoHost {
      * Separa los visibles de los ocultos y aplica los nombres personalizados guardados en [VideoPrefs].
      */
     private fun cargarVideos() {
-        val projection = arrayOf(
-            MediaStore.Video.Media._ID,
-            MediaStore.Video.Media.TITLE,
-            MediaStore.Video.Media.DURATION,
-            MediaStore.Video.Media.DATE_ADDED
-        )
-        val ocultos = VideoPrefs.ocultos(this)
-        val visibles = mutableListOf<VideoItem>()
-        val escondidos = mutableListOf<VideoItem>()
+        Background.run {
+            val visibles = mutableListOf<VideoItem>()
+            val escondidos = mutableListOf<VideoItem>()
 
-        contentResolver.query(
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-            projection,
-            "${MediaStore.Video.Media.MIME_TYPE} = ?", // solo MP4
-            arrayOf("video/mp4"),
-            null
-        )?.use {
-            val idCol = it.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
-            val titleCol = it.getColumnIndexOrThrow(MediaStore.Video.Media.TITLE)
-            val durCol = it.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
-            val dateCol = it.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED)
-
-            while (it.moveToNext()) {
-                val id = it.getLong(idCol)
-                val original = it.getString(titleCol) ?: "Video"
-                val video = VideoItem(
-                    id = id,
-                    uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id),
-                    title = VideoPrefs.nombre(this, id) ?: original, // nombre personalizado, si existe
-                    durationMs = it.getLong(durCol),
-                    dateAdded = it.getLong(dateCol),
-                    originalTitle = original
+            try {
+                val projection = arrayOf(
+                    MediaStore.Video.Media._ID,
+                    MediaStore.Video.Media.TITLE,
+                    MediaStore.Video.Media.DURATION,
+                    MediaStore.Video.Media.DATE_ADDED
                 )
-                if (id in ocultos) escondidos.add(video) else visibles.add(video)
+                val ocultos = VideoPrefs.ocultos(this)
+
+                contentResolver.query(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    projection,
+                    "${MediaStore.Video.Media.MIME_TYPE} = ?", // solo MP4
+                    arrayOf("video/mp4"),
+                    null
+                )?.use {
+                    val idCol = it.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
+                    val titleCol = it.getColumnIndexOrThrow(MediaStore.Video.Media.TITLE)
+                    val durCol = it.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
+                    val dateCol = it.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED)
+
+                    while (it.moveToNext()) {
+                        val id = it.getLong(idCol)
+                        val original = it.getString(titleCol) ?: "Video"
+                        val video = VideoItem(
+                            id = id,
+                            uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id),
+                            title = VideoPrefs.nombre(this, id) ?: original, // nombre personalizado, si existe
+                            durationMs = it.getLong(durCol),
+                            dateAdded = it.getLong(dateCol),
+                            originalTitle = original
+                        )
+                        if (id in ocultos) escondidos.add(video) else visibles.add(video)
+                    }
+                }
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Sin permiso para leer los videos")
+                return@run
+            }
+
+            // De vuelta en el hilo principal
+            Background.ui {
+                if (isDestroyed) return@ui
+                allVideos = visibles
+                videosOcultos = escondidos
+                mostrarLista()
+                // Los ocultos se calculan en segundo plano: solo cuando ya están listos se abre el diálogo
+                if (abrirOcultosAlCargar) {
+                    abrirOcultosAlCargar = false
+                    mostrarVideosOcultos()
+                }
             }
         }
-
-        allVideos = visibles
-        videosOcultos = escondidos
-        mostrarLista()
     }
 
     // =====================================================================

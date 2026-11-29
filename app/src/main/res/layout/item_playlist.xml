@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fila de una playlist: icono de nota, nombre y cantidad de canciones -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Cuicatl.ListRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="8dp">
+    android:background="?attr/selectableItemBackground">
 
+    <!-- Cuadro con el símbolo de nota musical -->
     <TextView
+        style="@style/Cuicatl.Badge"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:background="@color/accent"
-        android:gravity="center"
         android:text="@string/note_symbol"
-        android:textColor="@color/on_accent"
         android:textSize="18sp" />
 
     <LinearLayout
@@ -26,19 +23,14 @@
 
         <TextView
             android:id="@+id/tvPlaylistItemName"
+            style="@style/Cuicatl.Text.Title"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_dark"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_height="wrap_content" />
 
         <TextView
             android:id="@+id/tvPlaylistItemCount"
+            style="@style/Cuicatl.Text.Subtitle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_height="wrap_content" />
     </LinearLayout>
 </LinearLayout>

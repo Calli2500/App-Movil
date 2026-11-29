@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Hoja inferior "Cola de reproducción": canción actual y lista de las que siguen -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -10,19 +11,18 @@
 
     <!-- Título y contador -->
     <TextView
+        style="@style/Cuicatl.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/queue_title"
-        android:textColor="@color/text_dark"
         android:textSize="18sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvQueueCount"
+        style="@style/Cuicatl.Text.Small"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        android:layout_height="wrap_content" />
 
     <!-- Aleatorio y Mezclar -->
     <LinearLayout
@@ -31,14 +31,16 @@
         android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
+        <!-- Sin estilo a propósito: no tiene fondo ni color de texto aquí porque Kotlin se los
+             pone según esté activo o no el aleatorio -->
         <TextView
             android:id="@+id/btnQueueShuffle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="true"
             android:focusable="true"
-            android:minHeight="40dp"
             android:gravity="center"
+            android:minHeight="40dp"
             android:paddingHorizontal="16dp"
             android:text="@string/queue_shuffle"
             android:textSize="13sp"
@@ -46,31 +48,23 @@
 
         <TextView
             android:id="@+id/btnQueueMix"
+            style="@style/Cuicatl.Chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:background="@color/chip_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
             android:minHeight="40dp"
             android:paddingHorizontal="16dp"
-            android:text="@string/queue_mix"
-            android:textColor="@color/text_dark"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:text="@string/queue_mix" />
     </LinearLayout>
 
     <!-- Reproduciendo ahora -->
     <TextView
+        style="@style/Cuicatl.Text.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="6dp"
-        android:text="@string/queue_now"
-        android:textColor="@color/text_dark"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:text="@string/queue_now" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -81,52 +75,45 @@
 
         <TextView
             android:id="@+id/tvNowTitle"
+            style="@style/Cuicatl.Text.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_dark"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/tvNowArtist"
+            style="@style/Cuicatl.Text.Subtitle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_height="wrap_content" />
     </LinearLayout>
 
     <!-- A continuación -->
     <TextView
+        style="@style/Cuicatl.Text.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="@string/queue_next"
-        android:textColor="@color/text_dark"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:text="@string/queue_next" />
 
     <TextView
+        style="@style/Cuicatl.Text.Caption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="4dp"
-        android:text="@string/queue_hint"
-        android:textColor="@color/text_secondary"
-        android:textSize="11sp" />
+        android:text="@string/queue_hint" />
 
+    <!-- Mensaje cuando no queda nada en la cola -->
     <TextView
         android:id="@+id/tvQueueEmpty"
+        style="@style/Cuicatl.Text.Small"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="16dp"
         android:text="@string/queue_empty"
-        android:textColor="@color/text_secondary"
         android:textSize="13sp"
         android:visibility="gone" />
 
+    <!-- Lista de las canciones que siguen -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvQueue"
         android:layout_width="match_parent"

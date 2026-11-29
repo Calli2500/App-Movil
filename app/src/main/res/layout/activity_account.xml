@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Cuenta opcional: formulario de inicio de sesión / registro, o los datos de la sesión iniciada.
+     Kotlin muestra u oculta los grupos "grupoForm", "grupoPerfil" y "grupoSesion" según el modo. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/content_root_account"
@@ -15,20 +17,20 @@
         android:padding="24dp">
 
         <TextView
+            style="@style/Cuicatl.Text.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/acct_title"
-            android:textColor="@color/text_dark"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:text="@string/acct_title" />
 
+        <!-- Subtítulo: cambia según el modo (iniciar sesión, registrarse, sesión) -->
         <TextView
             android:id="@+id/tvAccountSubtitle"
+            style="@style/Cuicatl.Text.Muted"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary" />
+            android:layout_marginTop="4dp" />
 
+        <!-- Progreso mientras se espera la respuesta de Firebase -->
         <ProgressBar
             android:id="@+id/progresoCuenta"
             style="?android:attr/progressBarStyleHorizontal"
@@ -38,7 +40,7 @@
             android:indeterminate="true"
             android:visibility="gone" />
 
-        <!-- Formulario (login / registro) -->
+        <!-- FORMULARIO (inicio de sesión / registro) -->
         <LinearLayout
             android:id="@+id/grupoForm"
             android:layout_width="match_parent"
@@ -46,6 +48,7 @@
             android:layout_marginTop="20dp"
             android:orientation="vertical">
 
+            <!-- Datos del perfil: solo se ven al registrarse -->
             <LinearLayout
                 android:id="@+id/grupoPerfil"
                 android:layout_width="match_parent"
@@ -60,12 +63,11 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNombre"
+                        style="@style/Cuicatl.EditText.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAutofill="no"
-                        android:inputType="textPersonName|textCapWords"
-                        android:maxLines="1"
-                        android:textColor="@color/text_dark" />
+                        android:inputType="textPersonName|textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -76,12 +78,11 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etCiudad"
+                        style="@style/Cuicatl.EditText.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAutofill="no"
-                        android:inputType="textCapWords"
-                        android:maxLines="1"
-                        android:textColor="@color/text_dark" />
+                        android:inputType="textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -92,12 +93,11 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPais"
+                        style="@style/Cuicatl.EditText.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAutofill="no"
-                        android:inputType="textCapWords"
-                        android:maxLines="1"
-                        android:textColor="@color/text_dark" />
+                        android:inputType="textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -108,15 +108,15 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTelefono"
+                        style="@style/Cuicatl.EditText.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:importantForAutofill="no"
-                        android:inputType="phone"
-                        android:maxLines="1"
-                        android:textColor="@color/text_dark" />
+                        android:inputType="phone" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
+            <!-- Correo y contraseña (siempre visibles en el formulario) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,12 +125,11 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCorreo"
+                    style="@style/Cuicatl.EditText.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
-                    android:inputType="textEmailAddress"
-                    android:maxLines="1"
-                    android:textColor="@color/text_dark" />
+                    android:inputType="textEmailAddress" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -142,12 +141,11 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etClave"
+                    style="@style/Cuicatl.EditText.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
-                    android:inputType="textPassword"
-                    android:maxLines="1"
-                    android:textColor="@color/text_dark" />
+                    android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <Button
@@ -159,24 +157,24 @@
                 android:text="@string/acct_forgot"
                 android:textColor="@color/text_dark" />
 
+            <!-- Botón principal: su texto (entrar / crear cuenta) lo pone Kotlin -->
             <Button
                 android:id="@+id/btnAccion"
+                style="@style/Cuicatl.Button.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:backgroundTint="@color/accent"
-                android:textColor="@color/on_accent" />
+                android:layout_marginTop="24dp" />
 
+            <!-- Cambiar entre iniciar sesión y crear cuenta (texto desde Kotlin) -->
             <Button
                 android:id="@+id/btnAlternar"
+                style="@style/Cuicatl.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="@color/chip_bg"
-                android:textColor="@color/text_dark" />
+                android:layout_marginTop="8dp" />
         </LinearLayout>
 
-        <!-- Sesión iniciada -->
+        <!-- SESIÓN INICIADA -->
         <LinearLayout
             android:id="@+id/grupoSesion"
             android:layout_width="match_parent"
@@ -187,63 +185,59 @@
 
             <TextView
                 android:id="@+id/tvHola"
+                style="@style/Cuicatl.Text.TopTitle"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_dark"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/tvCorreoSesion"
+                style="@style/Cuicatl.Text.Muted"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/text_secondary" />
+                android:layout_marginTop="4dp" />
 
+            <!-- Ciudad, país y teléfono (una por línea, la llena Kotlin) -->
             <TextView
                 android:id="@+id/tvDetalle"
+                style="@style/Cuicatl.Text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/text_dark" />
+                android:lineSpacingExtra="4dp" />
 
             <Button
                 android:id="@+id/btnCerrarSesion"
+                style="@style/Cuicatl.Button.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:backgroundTint="@color/accent"
-                android:text="@string/acct_btn_logout"
-                android:textColor="@color/on_accent" />
+                android:text="@string/acct_btn_logout" />
 
             <Button
                 android:id="@+id/btnEditarPerfil"
+                style="@style/Cuicatl.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:backgroundTint="@color/chip_bg"
-                android:text="@string/acct_edit_profile"
-                android:textColor="@color/text_dark" />
+                android:text="@string/acct_edit_profile" />
 
         </LinearLayout>
 
+        <!-- Aviso de que la cuenta es opcional -->
         <TextView
+            style="@style/Cuicatl.Text.Small"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:alpha="0.8"
-            android:text="@string/acct_optional_note"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:text="@string/acct_optional_note" />
 
         <Button
             android:id="@+id/btnVolverCuenta"
+            style="@style/Cuicatl.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:backgroundTint="@color/chip_bg"
-            android:text="@string/acct_back"
-            android:textColor="@color/text_dark" />
+            android:text="@string/acct_back" />
     </LinearLayout>
 </ScrollView>

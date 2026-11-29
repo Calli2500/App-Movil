@@ -13,6 +13,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import android.provider.MediaStore
 
 /** Reproductor de video a pantalla completa con Media3 (ExoPlayer + PlayerView). */
 class VideoPlayerActivity : AppCompatActivity() {
@@ -57,7 +58,9 @@ class VideoPlayerActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Seguridad: solo se reproducen videos del MediaStore del propio teléfono
         val uri = intent.getStringExtra(EXTRA_URI)?.toUri()
+            ?.takeIf { it.scheme == "content" && it.authority == MediaStore.AUTHORITY }
         if (uri == null) {
             finish()
             return

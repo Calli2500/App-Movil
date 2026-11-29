@@ -20,12 +20,16 @@ import androidx.recyclerview.widget.RecyclerView
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+// Compara videos para saber qué filas hay que redibujar: mismo id = mismo video, y cambia si cambia cualquier dato
 private object VideoDiff : DiffUtil.ItemCallback<VideoItem>() {
     override fun areItemsTheSame(a: VideoItem, b: VideoItem) = a.id == b.id
     override fun areContentsTheSame(a: VideoItem, b: VideoItem) = a == b
 }
 
-/** Lista de videos con miniatura (se carga en segundo plano) y duración. */
+/**
+ * Lista de videos con miniatura (se carga en segundo plano) y duración.
+ * No decide qué pasa al tocar: avisa a [host] (VideoHost) y MainActivity responde.
+ */
 class VideoAdapter(private val host: VideoHost) :
     ListAdapter<VideoItem, VideoAdapter.VH>(VideoDiff) {
 
@@ -35,6 +39,7 @@ class VideoAdapter(private val host: VideoHost) :
         val duration: TextView = view.findViewById(R.id.tvVideoDuration)
     }
 
+    // Hilos para sacar las miniaturas (2 a la vez), caché con las últimas 80 y manejador para volver al hilo principal
     private val executor: ExecutorService = Executors.newFixedThreadPool(2)
     private val cache = LruCache<Long, Bitmap>(80)
     private val main = Handler(Looper.getMainLooper())
@@ -49,16 +54,21 @@ class VideoAdapter(private val host: VideoHost) :
         holder.itemView.setOnClickListener { host.onVideoClick(video) }
         holder.itemView.setOnLongClickListener { host.onVideoLongClick(video); true }
 
+        // El id del video se guarda como "tag": cuando llega una miniatura se revisa que la fila siga
+        // mostrando ese mismo video (las filas se reutilizan al hacer scroll).
         holder.thumb.tag = video.id
+        // Si la miniatura ya está en la caché, se usa al instante
         val guardada = cache.get(video.id)
         if (guardada != null) {
             holder.thumb.scaleType = ImageView.ScaleType.CENTER_CROP
             holder.thumb.setImageBitmap(guardada)
             return
         }
+        // Mientras llega la miniatura, se muestra un icono de "play"
         holder.thumb.scaleType = ImageView.ScaleType.CENTER
         holder.thumb.setImageResource(android.R.drawable.ic_media_play)
 
+        // Se usa el contexto de la aplicación (no el de la pantalla) para no retener la pantalla en memoria mientras se trabaja en segundo plano
         val contexto = holder.itemView.context.applicationContext
         try {
             executor.execute {
@@ -71,6 +81,7 @@ class VideoAdapter(private val host: VideoHost) :
                     }
                 }
             }
+            // Si el adaptador ya se cerró (cerrar()), se ignora el trabajo pendiente
         } catch (e: java.util.concurrent.RejectedExecutionException) {
             Log.w(TAG, "Adapter cerrado", e)
         }
@@ -81,6 +92,10 @@ class VideoAdapter(private val host: VideoHost) :
         executor.shutdownNow()
     }
 
+    /**
+     * Saca un cuadro del video (al segundo 1) ya reducido a 192x112 píxeles.
+     * Devuelve null si no se pudo leer el video.
+     */
     private fun miniatura(context: Context, uri: Uri): Bitmap? {
         val retriever = MediaMetadataRetriever()
         return try {

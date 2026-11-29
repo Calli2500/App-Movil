@@ -19,12 +19,14 @@ class PlaylistsFragment : Fragment(R.layout.fragment_playlists) {
         tvEmpty = view.findViewById(R.id.tvPlaylistsEmpty)
         val rv = view.findViewById<RecyclerView>(R.id.rvPlaylists)
 
+        // Al tocar una playlist se abre su detalle
         adapter = PlaylistAdapter { p ->
             startActivity(PlaylistDetailActivity.intentFor(requireContext(), p.id))
         }
         rv.adapter = adapter
         rv.itemAnimator = null
 
+        // Botón "Nueva playlist": pide el nombre en un diálogo, la crea y actualiza la lista
         view.findViewById<View>(R.id.btnNewPlaylist).setOnClickListener {
             PlaylistDialogs.pedirNombre(requireActivity(), "Nueva playlist", "") { nombre ->
                 PlaylistStore.create(requireContext(), nombre)
@@ -39,6 +41,9 @@ class PlaylistsFragment : Fragment(R.layout.fragment_playlists) {
         refrescar()
     }
 
+    /**
+     * Vuelve a leer las playlists guardadas y muestra el mensaje de "vacío" si no hay ninguna
+     */
     private fun refrescar() {
         val listas = PlaylistStore.all(requireContext())
         adapter.submitList(listas)

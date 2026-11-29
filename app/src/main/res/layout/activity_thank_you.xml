@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla final "Listo": palomita grande, mensaje y botón para volver a la biblioteca -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/content_root_thanks"
     android:layout_width="match_parent"
@@ -8,39 +9,40 @@
     android:orientation="vertical"
     android:padding="32dp">
 
+    <!-- Tamaños grandes propios de esta pantalla (72sp y 28sp), por eso van aquí -->
     <TextView
+        style="@style/Cuicatl.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/symbol_check"
-        android:textColor="@color/text_dark"
         android:textSize="72sp"
         android:textStyle="bold" />
 
     <TextView
+        style="@style/Cuicatl.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/thanks_done"
-        android:textColor="@color/text_dark"
         android:textSize="28sp"
         android:textStyle="bold" />
 
+    <!-- Mensaje que arma Kotlin (por ejemplo el nombre de la canción guardada) -->
     <TextView
         android:id="@+id/tvThanksMessage"
+        style="@style/Cuicatl.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:textColor="@color/text_dark"
         android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnBackToLibrary"
+        style="@style/Cuicatl.Button.Filled"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:backgroundTint="@color/accent"
         android:paddingHorizontal="28dp"
-        android:text="@string/btn_back_library"
-        android:textColor="@color/on_accent" />
+        android:text="@string/btn_back_library" />
 </LinearLayout>

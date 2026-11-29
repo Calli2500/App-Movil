@@ -6,8 +6,6 @@ import android.content.Intent
 import android.graphics.Paint
 import android.util.Log
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
@@ -20,9 +18,15 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.google.android.material.snackbar.Snackbar
 
+/**
+ * Detalle de una canción de Jamendo: carátula, artista, álbum, duración y licencia.
+ * Permite descargarla a la biblioteca (con confirmación) y abrir el texto de su licencia.
+ * Recibe todos los datos por Intent (ver [intentFor]).
+ */
 class TrackDetailActivity : AppCompatActivity() {
 
     companion object {
+        // Claves de los datos que viajan en el Intent
         const val EXTRA_NAME = "track_name"
         const val EXTRA_ARTIST = "track_artist"
         const val EXTRA_ALBUM = "track_album"
@@ -49,15 +53,17 @@ class TrackDetailActivity : AppCompatActivity() {
             }
     }
 
-    private val ui = Handler(Looper.getMainLooper())
+    // "cancelled" lo lee el hilo de descarga; se activa si el usuario sale de la pantalla
     @Volatile private var cancelled = false
-    private var downloading = false
+    private var downloading = false // evita iniciar dos descargas a la vez
 
+    // Vistas principales
     private lateinit var root: View
     private lateinit var btnDownload: Button
     private lateinit var progressBar: ProgressBar
     private lateinit var tvStatus: TextView
 
+    // Datos de la canción recibidos por Intent
     private var name = ""
 
     private var trackId = ""
@@ -97,11 +103,13 @@ class TrackDetailActivity : AppCompatActivity() {
             listOf(album, formatDuration(duration)).filter { it.isNotBlank() }.joinToString(" · ")
         ImageLoader.load(imageUrl, findViewById<ImageView>(R.id.ivDetailCover))
 
+        // Licencia: texto subrayado que abre el enlace oficial
         val tvLicense = findViewById<TextView>(R.id.tvDetailLicense)
         tvLicense.text = getString(R.string.td_license, licenciaCorta())
         tvLicense.paintFlags = tvLicense.paintFlags or Paint.UNDERLINE_TEXT_FLAG
         tvLicense.setOnClickListener { abrirLicencia() }
 
+        // Si el autor no permite descargar, el botón se desactiva y se explica por qué
         if (!allowed || downloadUrl.isBlank()) {
             btnDownload.isEnabled = false
             tvStatus.text = getString(R.string.td_not_allowed)
@@ -115,6 +123,7 @@ class TrackDetailActivity : AppCompatActivity() {
         if (isFinishing) cancelled = true
     }
 
+    /** Pregunta antes de descargar, mostrando la licencia de la canción. */
     private fun confirmarDescarga() {
         AlertDialog.Builder(this)
             .setTitle("Descargar canción")
@@ -125,6 +134,7 @@ class TrackDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Descarga el MP3, le pone el nombre y la carátula de Jamendo y lo deja en la biblioteca. */
     private fun iniciarDescarga() {
         if (downloading) return
         downloading = true
@@ -133,7 +143,8 @@ class TrackDetailActivity : AppCompatActivity() {
         progressBar.isIndeterminate = true
         tvStatus.text = getString(R.string.td_connecting)
 
-        Thread {
+        // Descarga fuera del hilo principal; la pantalla se actualiza con Background.ui
+        Background.run {
             try {
                 val path = Downloader.download(
                     context = this@TrackDetailActivity,
@@ -141,7 +152,7 @@ class TrackDetailActivity : AppCompatActivity() {
                     fileName = "$artist - $name.mp3",
                     isCancelled = { cancelled },
                     onProgress = { done, total ->
-                        ui.post {
+                        Background.ui {
                             if (total > 0) {
                                 progressBar.isIndeterminate = false
                                 progressBar.progress = (done * 100 / total).toInt()
@@ -161,15 +172,16 @@ class TrackDetailActivity : AppCompatActivity() {
                     SongStore.saveBitmap(this@TrackDetailActivity, song, it)
                 }
 
-                ui.post { terminado() }
+                Background.ui { terminado() }
             } catch (e: Downloader.CancelledException) {
                 Log.d("CuicatlDetail", "Descarga cancelada", e)
             } catch (e: Exception) {
-                ui.post { if (!isDestroyed) fallo(e) }
+                Background.ui { if (!isDestroyed) fallo(e) }
             }
-        }.start()
+        }
     }
 
+    /** Descarga lista: restablece la pantalla y ofrece ir a la biblioteca. */
     private fun terminado() {
         if (isDestroyed) return
         downloading = false
@@ -188,6 +200,7 @@ class TrackDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Descarga fallida: muestra el motivo y permite reintentar. */
     private fun fallo(e: Exception) {
         downloading = false
         progressBar.visibility = View.GONE
@@ -208,10 +221,14 @@ class TrackDetailActivity : AppCompatActivity() {
         return "CC ${m.groupValues[1].uppercase()} ${m.groupValues[2]}"
     }
 
+    /** Abre la licencia en el navegador (solo enlaces http/https). */
     private fun abrirLicencia() {
         if (licenseUrl.isBlank()) return
+        // Seguridad: el enlace viene de internet; solo se abren esquemas http/https
+        val uri = licenseUrl.toUri()
+        if (uri.scheme != "https" && uri.scheme != "http") return
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, licenseUrl.toUri()))
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (e: ActivityNotFoundException) {
             Log.w("CuicatlDetail", "No hay navegador para abrir la licencia", e)
             Snackbar.make(root, "No hay un navegador para abrir el enlace", Snackbar.LENGTH_SHORT).show()

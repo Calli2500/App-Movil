@@ -14,15 +14,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
 
+/**
+ * Pantalla de confirmación al editar una canción: muestra cómo quedarán el título, el artista
+ * y la portada nuevos. "Aceptar" los guarda; "Editar" regresa al formulario sin perder lo escrito.
+ */
 class ConfirmSongActivity : AppCompatActivity() {
 
     companion object {
+        // Claves de los datos que viajan en el Intent
         private const val EXTRA_PATH = "path"
         private const val EXTRA_ORIGINAL = "original"
         private const val EXTRA_ARTIST = "artist"
         private const val EXTRA_NEW_TITLE = "new_title"
         private const val EXTRA_NEW_ARTIST = "new_artist"
 
+        /** Arma el Intent con la canción y los cambios propuestos (la imagen viaja como data). */
         fun intentFor(
             context: Context, song: Song, newTitle: String, newArtist: String, image: Uri?
         ): Intent {
@@ -41,6 +47,7 @@ class ConfirmSongActivity : AppCompatActivity() {
         }
     }
 
+    // Canción que se edita y los cambios propuestos
     private lateinit var song: Song
     private lateinit var newTitle: String
     private lateinit var newArtist: String
@@ -53,7 +60,7 @@ class ConfirmSongActivity : AppCompatActivity() {
         setContentView(R.layout.activity_confirm_song)
         findViewById<View>(R.id.content_root_confirm).applySystemBarInsets()
 
-        // getExtra: leemos lo que mandó el formulario
+        // Leemos lo que mandó el formulario; si falta algo esencial, se cierra la pantalla
         val path = intent.getStringExtra(EXTRA_PATH)
         val title = intent.getStringExtra(EXTRA_NEW_TITLE)
         if (path == null || title == null) {
@@ -69,6 +76,7 @@ class ConfirmSongActivity : AppCompatActivity() {
         newArtist = intent.getStringExtra(EXTRA_NEW_ARTIST) ?: ""
         image = intent.data
 
+        // Se muestra cómo quedará la canción
         findViewById<TextView>(R.id.tvConfirmTitle).text = newTitle
         findViewById<TextView>(R.id.tvConfirmBefore).text =
             "Antes: ${SongStore.displayTitle(this, song)}"
@@ -84,31 +92,32 @@ class ConfirmSongActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnEdit).setOnClickListener { finish() }
     }
 
+    /** Guarda título, artista e imagen (en segundo plano) y, si todo sale bien, da las gracias. */
     private fun aceptar() {
         btnAccept.isEnabled = false
         val uri = image
-        // Guardar la imagen puede tardar un poco: se hace fuera del hilo principal
-        Thread {
+        // Guardar la imagen puede tardar un poco: se hace fuera del hilo principal.
+        // Si la pantalla ya se cerró, el resultado se descarta solo (ver enSegundoPlano)
+        enSegundoPlano({
             SongStore.setCustomTitle(this, song, newTitle)
             SongStore.setCustomArtist(this, song, newArtist)
-            val ok = if (uri != null) SongStore.saveImage(this, song, uri) else true
-            runOnUiThread {
-                if (isFinishing) return@runOnUiThread
-                if (ok) {
-                    startActivity(ThankYouActivity.intentFor(this, newTitle))
-                    setResult(RESULT_OK) // avisa al formulario que ya puede cerrarse
-                    finish()
-                } else {
-                    btnAccept.isEnabled = true
-                    Snackbar.make(
-                        findViewById(R.id.content_root_confirm),
-                        "No se pudo guardar la imagen", Snackbar.LENGTH_LONG
-                    ).show()
-                }
+            if (uri != null) SongStore.saveImage(this, song, uri) else true
+        }) { resultado ->
+            if (resultado.getOrDefault(false)) {
+                startActivity(ThankYouActivity.intentFor(this, newTitle))
+                setResult(RESULT_OK) // avisa al formulario que ya puede cerrarse
+                finish()
+            } else {
+                btnAccept.isEnabled = true
+                Snackbar.make(
+                    findViewById(R.id.content_root_confirm),
+                    "No se pudo guardar la imagen", Snackbar.LENGTH_LONG
+                ).show()
             }
-        }.start()
+        }
     }
 
+    /** Muestra la imagen nueva si hay una; si no, la portada actual; si no, un icono genérico. */
     private fun mostrarPortada() {
         val iv = findViewById<ImageView>(R.id.ivConfirmCover)
         val bmp = image?.let { decodeScaled(it) } ?: SongStore.loadCover(this, song)

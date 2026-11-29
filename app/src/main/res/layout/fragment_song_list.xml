@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lista de canciones de la biblioteca (una pestaña). Muestra un mensaje centrado arriba si está vacía. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -12,13 +13,14 @@
         android:paddingTop="8dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+    <!-- Mensaje de lista vacía (el texto lo pone Kotlin) -->
     <TextView
         android:id="@+id/tvEmpty"
+        style="@style/Cuicatl.Text.Small"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
         android:layout_marginTop="32dp"
-        android:textColor="@color/text_secondary"
         android:textSize="13sp"
         android:visibility="gone" />
 </FrameLayout>

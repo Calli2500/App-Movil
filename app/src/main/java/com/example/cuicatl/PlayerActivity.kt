@@ -27,11 +27,22 @@ import com.google.android.material.snackbar.Snackbar
 import java.util.Locale
 import kotlin.math.abs
 
+/**
+ * Pantalla del reproductor: portada, título, controles, barra de progreso y volumen.
+ *
+ * - NO reproduce nada por sí misma: el audio vive en [MusicService]. Esta pantalla se enlaza al
+ *   servicio, le manda órdenes (play, siguiente...) y se redibuja cuando el servicio avisa cambios.
+ * - Extras: velocidad de reproducción, bucle A-B, favoritos, editar datos de la canción y
+ *   deslizar a la derecha para cerrar.
+ */
 class PlayerActivity : AppCompatActivity() {
 
+    // ---------- Ayudantes ----------
     private lateinit var gestureDetector: GestureDetector
     private lateinit var optionsHelper: SongOptionsHelper
 
+
+    // ---------- Vistas ----------
     private lateinit var root: View
     private lateinit var tvTitle: TextView
     private lateinit var tvArtist: TextView
@@ -47,18 +58,23 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var btnClearAB: TextView
 
     private lateinit var btnPlayerFavorite: ImageView
+
+    // ---------- Estado ----------
     private var musicService: MusicService? = null
-    private var serviceBound = false
-    private var userSeeking = false
-    private var hadSong = false
-    private var ignoreSwipe = false
-    private var lastCoverPath: String? = null
+    private var serviceBound = false          // true mientras estemos enlazados al servicio
+    private var userSeeking = false           // true mientras el dedo arrastra la barra de progreso
+    private var hadSong = false               // para cerrar la pantalla si la música se detiene sola
+    private var ignoreSwipe = false           // el toque empezó sobre una barra: no es "deslizar para cerrar"
+    private var lastCoverPath: String? = null // evita recargar la portada si la canción no cambió
     private val uiHandler = Handler(Looper.getMainLooper())
 
+    /** Velocidades de reproducción disponibles en el selector. */
     private val speeds = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
+    /** El servicio nos llama a esto cuando algo cambia (canción, play/pausa, bucle...). */
     private val serviceListener: () -> Unit = { actualizarUI() }
 
+    /** Cada 500 ms mueve la barra de progreso y el tiempo actual (salvo si el usuario la arrastra). */
     private val progressRunnable = object : Runnable {
         override fun run() {
             val s = musicService
@@ -71,6 +87,7 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    /** Conexión con el servicio de música. */
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             musicService = (binder as MusicService.LocalBinder).getService()
@@ -84,6 +101,7 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    /** Cambia el corazón (lleno/vacío) y su descripción según si la canción es favorita. */
     private fun actualizarIconoFavorito(esFavorita: Boolean) {
         btnPlayerFavorite.setImageResource(
             if (esFavorita) {
@@ -94,21 +112,24 @@ class PlayerActivity : AppCompatActivity() {
         )
 
         btnPlayerFavorite.contentDescription =
-            if (esFavorita) "Quitar de favoritos"
-            else "Agregar a favoritos"
+            getString(if (esFavorita) R.string.cd_remove_favorite else R.string.cd_add_favorite)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // El tema (claro/oscuro) se aplica antes de crear la pantalla
         ThemeHelper.aplicar(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_player)
 
+        // Deja espacio para las barras del sistema (pantalla de borde a borde)
         root = findViewById(R.id.content_root_player)
         root.applySystemBarInsets()
 
+        // Ayudante del menú de tres puntos; al borrar una canción también se quita de la cola
         optionsHelper = SongOptionsHelper(this) { song -> musicService?.removeSong(song.path) }
 
+        // Se enlazan las vistas del diseño
         tvTitle = findViewById(R.id.tvPlayerSongTitle)
         tvArtist = findViewById(R.id.tvPlayerArtist)
         tvTimeCurrent = findViewById(R.id.tvTimeCurrent)
@@ -123,7 +144,7 @@ class PlayerActivity : AppCompatActivity() {
         btnClearAB = findViewById(R.id.btnClearAB)
         btnPlayerFavorite = findViewById(R.id.btnPlayerFavorite)
 
-        // Controles
+        // ----- Controles principales: play/pausa, siguiente, anterior, repetir, aleatorio -----
         btnPlayPause.setOnClickListener { musicService?.togglePlayPause() }
         findViewById<ImageView>(R.id.btnNext).setOnClickListener { musicService?.next() }
         findViewById<ImageView>(R.id.btnPrevious).setOnClickListener { musicService?.previous() }
@@ -133,7 +154,7 @@ class PlayerActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.btnShuffle).setOnClickListener {
             musicService?.let { it.setShuffle(!it.shuffleEnabled) }
         }
-        // Favoritos
+        // ----- Favoritos: alterna el corazón de la canción actual -----
         btnPlayerFavorite.setOnClickListener {
             val song = musicService?.currentSong
 
@@ -145,17 +166,15 @@ class PlayerActivity : AppCompatActivity() {
 
                 actualizarIconoFavorito(ahoraEsFavorita)
 
-                val mensaje = if (ahoraEsFavorita) {
-                    "Agregada a favoritos"
-                } else {
-                    "Eliminada de favoritos"
-                }
+                val mensaje = getString(
+                    if (ahoraEsFavorita) R.string.fav_added else R.string.fav_removed
+                )
 
                 Snackbar.make(root, mensaje, Snackbar.LENGTH_SHORT).show()
             }
         }
 
-        // Velocidad, bucle A-B y editar canción
+        // ----- Velocidad, bucle A-B y editar canción -----
         btnSpeed.setOnClickListener { musicService?.let { mostrarVelocidades(it) } }
         btnLoopA.setOnClickListener { marcarA() }
         btnLoopB.setOnClickListener { marcarB() }
@@ -164,7 +183,7 @@ class PlayerActivity : AppCompatActivity() {
             musicService?.currentSong?.let { startActivity(EditSongActivity.intentFor(this, it)) }
         }
 
-        // Tres puntos: nombre, imagen, temporizador, bucle
+        // ----- Tres puntos: nombre, imagen, temporizador, bucle -----
         findViewById<ImageView>(R.id.btnOptions).setOnClickListener { anchor ->
             musicService?.let { service ->
                 optionsHelper.showPlayerMenu(anchor, service) {
@@ -175,7 +194,7 @@ class PlayerActivity : AppCompatActivity() {
         }
 
 
-        // Barra de progreso
+        // ----- Barra de progreso: arrastrar para saltar a otro punto de la canción -----
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) tvTimeCurrent.text = formatTime(progress)
@@ -191,7 +210,7 @@ class PlayerActivity : AppCompatActivity() {
             }
         })
 
-        // Volumen del sistema
+        // ----- Volumen del sistema (la barra sigue el volumen de música del teléfono) -----
         val audio = getSystemService(AudioManager::class.java)
         val seekVolume = findViewById<SeekBar>(R.id.seekBarVolume)
         seekVolume.max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
@@ -205,21 +224,36 @@ class PlayerActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        // Menú lateral (bloqueado: choca con el gesto de cerrar)
+        // ----- Menú lateral (bloqueado: choca con el gesto de deslizar para cerrar) -----
         val drawerLayout = findViewById<DrawerLayout>(R.id.drawerLayoutPlayer)
         val navView = findViewById<NavigationView>(R.id.nav_view_player)
         DrawerHeader.enlazar(drawerLayout, navView)
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
 
+        // Cada opción lleva a otra pantalla (las que viven en MainActivity
+        // se abren con un "extra" que le indica qué mostrar al llegar)
         navView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
+                // Ya estamos en el reproductor: solo se cierra el menú (abajo)
+                R.id.nav_reproductor -> Unit
+
                 R.id.nav_inicio -> {
                     startActivity(Intent(this, MainActivity::class.java))
                     finish()
                 }
+                // Playlists es la pestaña 2 de la biblioteca
                 R.id.nav_playlists -> {
                     startActivity(
                         Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_TAB, 2)
+                    )
+                    finish()
+                }
+                // Videos ocultos: pestaña 1 y se pide abrir el diálogo al terminar de cargar
+                R.id.nav_videos_ocultos -> {
+                    startActivity(
+                        Intent(this, MainActivity::class.java)
+                            .putExtra(MainActivity.EXTRA_TAB, 1)
+                            .putExtra(MainActivity.EXTRA_VIDEOS_OCULTOS, true)
                     )
                     finish()
                 }
@@ -231,6 +265,7 @@ class PlayerActivity : AppCompatActivity() {
                     startActivity(Intent(this, DownloadActivity::class.java))
                     finish()
                 }
+                // Cuenta, tema y acerca de se abren encima sin cerrar esta pantalla
                 R.id.nav_cuenta -> startActivity(Intent(this, AccountActivity::class.java))
                 R.id.nav_tema -> ThemeHelper.mostrarDialogo(this)
                 R.id.nav_acerca -> startActivity(Intent(this, AboutActivity::class.java))
@@ -239,7 +274,7 @@ class PlayerActivity : AppCompatActivity() {
             true
         }
 
-        // Deslizar a la derecha para cerrar
+        // ----- Deslizar a la derecha para cerrar la pantalla -----
         gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             private val SWIPE_THRESHOLD = 100
             private val SWIPE_VELOCITY_THRESHOLD = 100
@@ -262,6 +297,7 @@ class PlayerActivity : AppCompatActivity() {
         })
     }
 
+    // ---------- Ciclo de vida ----------
     // El estado vive en el servicio: al volver a la pantalla se vuelve a enlazar y se redibuja todo.
     override fun onStart() {
         super.onStart()
@@ -272,6 +308,7 @@ class PlayerActivity : AppCompatActivity() {
         uiHandler.post(progressRunnable)
     }
 
+    /** Al salir de la pantalla se deja de actualizar la barra y se suelta el servicio. */
     override fun onStop() {
         super.onStop()
         uiHandler.removeCallbacks(progressRunnable)
@@ -284,47 +321,51 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     // ---------- Velocidad ----------
+    /** Diálogo con las velocidades; la actual aparece marcada. */
     private fun mostrarVelocidades(service: MusicService) {
         val labels = speeds.map { formatSpeed(it) }.toTypedArray()
         val actual = speeds.indexOfFirst { it == service.speed }.coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("Velocidad de reproducción")
+            .setTitle(R.string.speed_title)
             .setSingleChoiceItems(labels, actual) { dialog, which ->
                 service.setSpeed(speeds[which])
                 dialog.dismiss()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.common_cancel, null)
             .show()
     }
 
     // ---------- Bucle A-B ----------
+    /** Marca el inicio (A) del bucle en la posición actual. */
     private fun marcarA() {
         val s = musicService ?: return
         if (s.currentSong == null) return
         s.setLoopA()
-        Snackbar.make(root, "Punto A marcado en ${formatTime(s.loopA)}", Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(root, getString(R.string.loop_a_marked, formatTime(s.loopA)), Snackbar.LENGTH_SHORT).show()
     }
 
+    /** Marca el final (B) del bucle; exige que A exista y que B vaya después. */
     private fun marcarB() {
         val s = musicService ?: return
         if (s.currentSong == null) return
         when {
             s.loopA < 0 ->
-                Snackbar.make(root, "Primero marca el punto A", Snackbar.LENGTH_SHORT).show()
+                Snackbar.make(root, getString(R.string.loop_need_a), Snackbar.LENGTH_SHORT).show()
             !s.setLoopB() ->
-                Snackbar.make(root, "El punto B debe ir después del A", Snackbar.LENGTH_SHORT).show()
+                Snackbar.make(root, getString(R.string.loop_b_invalid), Snackbar.LENGTH_SHORT).show()
             else ->
                 Snackbar.make(
                     root,
-                    "Repitiendo de ${formatTime(s.loopA)} a ${formatTime(s.loopB)}",
+                    getString(R.string.loop_repeating, formatTime(s.loopA), formatTime(s.loopB)),
                     Snackbar.LENGTH_LONG
                 )
-                    .setAction("QUITAR") { s.clearAB() }
+                    .setAction(R.string.loop_remove) { s.clearAB() }
                     .setActionTextColor(ContextCompat.getColor(this, R.color.snack_action))
                     .show()
         }
     }
 
+    /** Resalta el botón (velocidad, A o B) cuando está activo y lo deja neutro si no. */
     private fun estilo(tv: TextView, activo: Boolean) {
         if (activo) {
             tv.setBackgroundColor(ContextCompat.getColor(this, R.color.accent))
@@ -336,6 +377,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     // ---------- Pantalla ----------
+    /** Redibuja toda la pantalla con el estado actual del servicio. */
     private fun actualizarUI() {
         val service = musicService ?: return
         val song = service.currentSong
@@ -369,8 +411,8 @@ class PlayerActivity : AppCompatActivity() {
         // Velocidad y bucle A-B
         btnSpeed.text = formatSpeed(service.speed)
         estilo(btnSpeed, service.speed != 1f)
-        btnLoopA.text = if (service.loopA >= 0) "A ${formatTime(service.loopA)}" else "A"
-        btnLoopB.text = if (service.loopB >= 0) "B ${formatTime(service.loopB)}" else "B"
+        btnLoopA.text = if (service.loopA >= 0) getString(R.string.loop_a_time, formatTime(service.loopA)) else getString(R.string.loop_a)
+        btnLoopB.text = if (service.loopB >= 0) getString(R.string.loop_b_time, formatTime(service.loopB)) else getString(R.string.loop_b)
         estilo(btnLoopA, service.loopA >= 0)
         estilo(btnLoopB, service.loopB >= 0)
         btnClearAB.visibility =
@@ -392,13 +434,16 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    /** Milisegundos → "m:ss". */
     private fun formatTime(ms: Int): String =
         String.format(Locale.US, "%d:%02d", ms / 60000, (ms / 1000) % 60)
 
+    /** 1f → "1x", 1.5f → "1.5x". */
     private fun formatSpeed(s: Float): String =
         (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString()) + "x"
 
     // ---------- Gestos ----------
+    /** Pasa cada toque al detector de gestos, salvo si empezó sobre una barra. */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             // Si el toque empieza sobre una barra, no se interpreta como "deslizar para cerrar"
@@ -409,6 +454,7 @@ class PlayerActivity : AppCompatActivity() {
         return super.dispatchTouchEvent(ev)
     }
 
+    /** ¿El toque cae sobre la vista (con 16 dp de margen extra)? */
     private fun touchesView(v: View, ev: MotionEvent): Boolean {
         val r = Rect()
         if (!v.getGlobalVisibleRect(r)) return false

@@ -10,9 +10,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.provider.OpenableColumns
 import android.view.View
 import android.widget.Button
@@ -26,16 +24,27 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
-import android.widget.MediaController
-import android.widget.VideoView
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 
+/**
+ * Extrae el audio de un video del teléfono y lo guarda como MP3 en la biblioteca.
+ * Flujo: elegir video -> vista previa -> poner nombre -> convertir (con progreso y cancelación).
+ * La vista previa usa Media3 (ExoPlayer + PlayerView), el mismo reproductor de la pestaña Videos.
+ */
 class ExtractAudioActivity : AppCompatActivity() {
 
-    private val ui = Handler(Looper.getMainLooper())
+    // "cancelled" lo lee el hilo de conversión; @Volatile asegura que vea el cambio hecho desde la pantalla
     @Volatile private var cancelled = false
-    private var working = false
-    private var videoUri: Uri? = null
+    private var working = false      // true mientras se convierte (evita lanzar dos extracciones)
+    private var videoUri: Uri? = null // video elegido por el usuario
 
+    // Vistas de la pantalla
     private lateinit var root: View
     private lateinit var group: View
     private lateinit var tvVideoName: TextView
@@ -45,8 +54,11 @@ class ExtractAudioActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var tvStatus: TextView
 
-    private lateinit var vvPreview: VideoView
+    // Vista previa del video: el reproductor se crea al elegir un video y se libera al salir
+    private lateinit var pvPreview: PlayerView
+    private var player: ExoPlayer? = null
 
+    // Conexión con el servicio de música: sirve para reproducir el audio recién extraído
     private var musicService: MusicService? = null
     private var serviceBound = false
 
@@ -75,6 +87,7 @@ class ExtractAudioActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_extract_audio)
 
+        // ----- Vistas y márgenes del sistema -----
         root = findViewById(R.id.content_root_extract)
         root.applySystemBarInsets()
 
@@ -85,17 +98,9 @@ class ExtractAudioActivity : AppCompatActivity() {
         btnExtract = findViewById(R.id.btnExtract)
         progressBar = findViewById(R.id.pbExtract)
         tvStatus = findViewById(R.id.tvExtractStatus)
-        vvPreview = findViewById(R.id.vvPreview)
-        val controles = MediaController(this)
-        controles.setAnchorView(vvPreview)
-        vvPreview.setMediaController(controles)
-        vvPreview.setOnPreparedListener { vvPreview.seekTo(1) }   // muestra el primer cuadro
-        vvPreview.setOnErrorListener { _, _, _ ->
-            // Si el video no se puede mostrar, se oculta la vista previa; la extracción sigue disponible
-            vvPreview.visibility = View.GONE
-            true
-        }
+        pvPreview = findViewById(R.id.pvPreview)
 
+        // ----- Botones -----
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<Button>(R.id.btnPickVideo).setOnClickListener {
             if (!working) pickVideo.launch("video/*")
@@ -106,6 +111,7 @@ class ExtractAudioActivity : AppCompatActivity() {
         AppNotifications.ensureChannels(this)
     }
 
+    // El servicio se conecta mientras la pantalla está visible y se suelta al salir
     override fun onStart() {
         super.onStart()
         serviceBound = bindService(
@@ -115,7 +121,7 @@ class ExtractAudioActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        vvPreview.pause()
+        player?.pause() // la vista previa no sigue sonando en segundo plano
         if (serviceBound) {
             unbindService(connection)
             serviceBound = false
@@ -125,11 +131,16 @@ class ExtractAudioActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        vvPreview.stopPlayback()
+        // Se libera el reproductor de la vista previa (si no, seguiría usando memoria y el decodificador)
+        pvPreview.player = null
+        player?.release()
+        player = null
+        // Si el usuario cierra la pantalla, se avisa al hilo de conversión para que se detenga
         if (isFinishing) cancelled = true
     }
 
     // ---------- Selección del video ----------
+    /** Se llama al elegir un video: lee su nombre y duración y muestra el formulario. */
     private fun videoElegido(uri: Uri) {
         videoUri = uri
         val nombre = nombreDe(uri)
@@ -154,12 +165,43 @@ class ExtractAudioActivity : AppCompatActivity() {
         } else "Video seleccionado"
         etOutputName.setText(nombre.substringBeforeLast('.', nombre))
         group.visibility = View.VISIBLE
-        vvPreview.visibility = View.VISIBLE
-        vvPreview.setVideoURI(uri)
+        prepararVistaPrevia(uri)
         progressBar.visibility = View.GONE
         tvStatus.text = ""
     }
 
+    /**
+     * Crea el reproductor de la vista previa. Queda en pausa (playWhenReady = false) y muestra
+     * el primer cuadro del video; el usuario decide si lo reproduce con los controles.
+     */
+    private fun prepararVistaPrevia(uri: Uri) {
+        player?.release() // si ya había un video elegido antes, se descarta su reproductor
+
+        val exo = ExoPlayer.Builder(this)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                    .build(),
+                true // maneja el foco de audio: si suena la vista previa, la música se pausa sola
+            )
+            .build()
+
+        // Si el video no se puede mostrar, se oculta la vista previa; la extracción sigue disponible
+        exo.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                pvPreview.visibility = View.GONE
+            }
+        })
+
+        exo.setMediaItem(MediaItem.fromUri(uri))
+        exo.prepare()
+        pvPreview.player = exo
+        pvPreview.visibility = View.VISIBLE
+        player = exo
+    }
+
+    /** Nombre del archivo según el sistema; si no lo da, se usa el último tramo de la dirección. */
     private fun nombreDe(uri: Uri): String {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) {
@@ -171,6 +213,7 @@ class ExtractAudioActivity : AppCompatActivity() {
     }
 
     // ---------- Extracción ----------
+    /** Pide el permiso de notificaciones (Android 13+) y después empieza; si lo rechazan, extrae igual. */
     private fun pedirPermisoYExtraer() {
         if (working || videoUri == null) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -183,19 +226,21 @@ class ExtractAudioActivity : AppCompatActivity() {
         }
     }
 
+    /** Prepara la pantalla (barra, botón) y lanza la conversión del audio en segundo plano. */
     private fun comenzarExtraccion() {
         val uri = videoUri ?: return
         if (working) return
         val nombre = etOutputName.text.toString().trim().ifBlank { "audio" }
 
         working = true
-        vvPreview.pause()
+        player?.pause()
         btnExtract.isEnabled = false
         progressBar.visibility = View.VISIBLE
         progressBar.isIndeterminate = true
         tvStatus.text = getString(R.string.extract_converting)
 
-        Thread {
+        // La conversión puede tardar: se hace fuera del hilo principal
+        Background.run {
             try {
                 val path = AudioExtractor.extract(
                     context = this@ExtractAudioActivity,
@@ -203,7 +248,7 @@ class ExtractAudioActivity : AppCompatActivity() {
                     name = nombre,
                     isCancelled = { cancelled },
                     onProgress = { pct ->
-                        ui.post {
+                        Background.ui {
                             progressBar.isIndeterminate = false
                             progressBar.progress = pct
                             tvStatus.text = getString(R.string.extract_converting_pct, pct)
@@ -219,15 +264,16 @@ class ExtractAudioActivity : AppCompatActivity() {
                     SongStore.saveBitmap(this@ExtractAudioActivity, song, it)
                 }
 
-                ui.post { terminado(song) }
+                Background.ui { terminado(song) }
             } catch (e: AudioExtractor.CancelledException) {
                 Log.d("CuicatlExtract", "Extracción cancelada", e)
             } catch (e: Exception) {
-                ui.post { if (!isDestroyed) fallo(e) }
+                Background.ui { if (!isDestroyed) fallo(e) }
             }
-        }.start()
+        }
     }
 
+    /** La conversión terminó bien: avisa con notificación y ofrece reproducir el audio. */
     private fun terminado(song: Song) {
         working = false
         if (isDestroyed) {
@@ -246,6 +292,7 @@ class ExtractAudioActivity : AppCompatActivity() {
             .show()
     }
 
+    /** La conversión falló: restablece la pantalla y muestra el motivo. */
     private fun fallo(e: Exception) {
         working = false
         btnExtract.isEnabled = true
@@ -258,6 +305,7 @@ class ExtractAudioActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Manda el audio extraído al reproductor y abre la pantalla del reproductor. */
     private fun reproducir(song: Song) {
         val service = musicService
         if (service == null) {
